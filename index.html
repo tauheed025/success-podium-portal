@@ -1,0 +1,4389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Success Podium - Master Pro Portal</title>
+    <!-- 
+       ==========================================================================
+       SUCCESS PODIUM SYSTEM ARCHITECTURE - MASTER PRO V41.0 (ULTRA SCALE)
+       ==========================================================================
+       Core: Virtual Campus Infrastructure (VCI)
+       Features: 
+       - Multi-Page Document Scanner (Mobile Optimized)
+       - Image-to-PDF Merge Engine (Local Processing)
+       - High-Contrast Scan Filters (Document Simulation)
+       - Dynamic Fee Bridge (Individual Student Due-Dates)
+       - Persistence Sync with Google Apps Script
+       - Full Professional CSS branding
+       ==========================================================================
+    -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        /* 
+           ==========================================================================
+           1. ROOT THEME & BRANDING DESIGN TOKENS (PRESERVED & EXPANDED)
+           ==========================================================================
+        */
+        :root { 
+            --bg-canvas: #f4f7fe; 
+            --primary-core: #4361ee; 
+            --present-color: #2ecc71; 
+            --absent-color: #e74c3c; 
+            --late-color: #f39c12; 
+            --accent-purple: #7209b7; 
+            --white-pure: #ffffff;
+            --text-dark: #2d3436;
+            --text-light: #888888;
+            --border-ui: #edf2f7;
+            --shadow-standard: 0 15px 45px rgba(0,0,0,0.06);
+            --shadow-hover: 0 25px 70px rgba(0,0,0,0.12);
+            --radius-main: 32px;
+            --radius-box: 50px;
+            --font-stack: 'Poppins', sans-serif;
+            --transition-smooth: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .batch-0 { background: #ff0054 !important; color: white !important; } 
+        .batch-1 { background: #3f37c9 !important; color: white !important; } 
+        .batch-2 { background: #00f5d4 !important; color: #222222 !important; } 
+        .batch-3 { background: #fee440 !important; color: #222222 !important; } 
+
+        * { box-sizing: border-box; font-family: var(--font-stack); -webkit-tap-highlight-color: transparent; outline: none; margin: 0; padding: 0; }
+        
+        body { 
+            background: var(--bg-canvas); 
+            color: var(--text-dark); 
+            padding-bottom: 140px; 
+            line-height: 1.7;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+            width: 100vw;
+        }
+
+        ::-webkit-scrollbar { width: 10px; }
+        ::-webkit-scrollbar-thumb { background: var(--accent-purple); border-radius: 12px; }
+        
+        /* 
+           ==========================================================================
+           2. APP BAR & CLOUD STATUS HEADER
+           ==========================================================================
+        */
+        .app-bar { 
+            background: linear-gradient(135deg, #4361ee, #7209b7); 
+            padding: 70px 20px; 
+            text-align: center; 
+            color: white; 
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2); 
+            position: relative;
+            z-index: 5000;
+        }
+        .app-bar h1 { 
+            margin: 0; 
+            font-size: clamp(26px, 8vw, 40px); 
+            font-weight: 900; 
+            letter-spacing: 5px; 
+            text-transform: uppercase;
+            text-shadow: 0 5px 20px rgba(0,0,0,0.3);
+        }
+        /* Animation for attention-seeking notices */
+@keyframes pulse-border {
+    0% { box-shadow: 0 0 0 0 rgba(114, 9, 183, 0.7); }
+    70% { box-shadow: 0 0 0 15px rgba(114, 9, 183, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(114, 9, 183, 0); }
+}
+
+.blink-notice {
+    animation: pulse-border 2s infinite;
+    border: 3px solid var(--accent-purple) !important;
+}
+
+.new-badge {
+    background: #ff4757;
+    color: white;
+    padding: 2px 8px;
+    border-radius: 5px;
+    font-size: 10px;
+    font-weight: 900;
+    margin-left: 10px;
+    vertical-align: middle;
+}
+      .status-bar { 
+    background: #111111; 
+    color: #00ff00; 
+    padding: 10px 25px; 
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    position: sticky; 
+    top: 0; 
+    z-index: 6000; 
+    border-bottom: 2px solid #333;
+    min-height: 100px; /* Tall enough for the large photo */
+}
+
+.admin-avatar-small { 
+    width: 75px; /* Large professional size */
+    height: 75px; 
+    border-radius: 50%; 
+    object-fit: cover; 
+    border: 3px solid #00ff00; 
+    box-shadow: 0 0 15px rgba(0, 255, 0, 0.4);
+    cursor: pointer;
+    transition: transform 0.3s ease;
+}
+        
+        /* 
+           ==========================================================================
+           3. NAVIGATION MENU (TAB ENGINE)
+           ==========================================================================
+        */
+        .nav { 
+            display: flex; 
+            overflow-x: auto; 
+            background: white; 
+            padding: 30px 20px; 
+            gap: 20px; 
+            position: sticky; 
+            top: 60px; 
+            z-index: 4000; 
+            border-bottom: 1.5px solid #eee; 
+            scrollbar-width: none; 
+            box-shadow: 0 5px 25px rgba(0,0,0,0.05);
+        }
+        .nav::-webkit-scrollbar { display: none; }
+        .nav-btn { 
+            flex: 0 0 auto; 
+            padding: 16px 38px; 
+            border: none; 
+            border-radius: 30px; 
+            cursor: pointer; 
+            font-weight: 700; 
+            background: #f8f9fa; 
+            font-size: 14.5px; 
+            color: #666; 
+            transition: var(--transition-smooth);
+        }
+        .nav-btn.active { 
+            background: var(--accent-purple) !important; 
+            color: white !important; 
+            box-shadow: 0 15px 35px rgba(114, 9, 183, 0.4); 
+            transform: translateY(-5px);
+        }
+
+        /* 
+           ==========================================================================
+           4. SECTION LAYOUT & ANIMATIONS
+           ==========================================================================
+        */
+        section { 
+            max-width: 1100px; 
+            margin: 0 auto; 
+            padding: 50px 15px; 
+            display: none; 
+            animation: slideUpFade 0.8s cubic-bezier(0.23, 1, 0.32, 1); 
+        }
+        section.active { display: block; }
+        @keyframes slideUpFade { 
+            from { opacity: 0; transform: translateY(80px); } 
+            to { opacity: 1; transform: translateY(0); } 
+        }
+
+        /* 
+           ==========================================================================
+           5. CARD & CENTERED HEADER ARCHITECTURE
+           ==========================================================================
+        */
+        .card { 
+            background: white; 
+            border-radius: 50px; 
+            overflow: hidden; 
+            box-shadow: var(--shadow-standard); 
+            margin-bottom: 55px; 
+            border: 1.5px solid rgba(0,0,0,0.02); 
+            width: 100%;
+        }
+        .card-header { 
+            padding: 55px 25px 45px 25px; 
+            font-weight: 900; 
+            display: flex; 
+            flex-direction: column;
+            justify-content: center; 
+            align-items: center; 
+            text-align: center;
+            font-size: clamp(22px, 6vw, 30px); 
+            color: white !important; 
+            background: var(--accent-purple) !important; 
+            gap: 15px;
+            min-height: 155px; 
+        }
+        
+        .row { 
+            padding: 30px 40px; 
+            border-bottom: 1.5px solid #f8f9fb; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            gap: 20px;
+            width: 100%;
+        }
+        .row:last-child { border-bottom: none; }
+        
+        .s-name-block { flex: 1; display: flex; flex-direction: column; }
+        .s-name { font-weight: 800; font-size: 21px; color: var(--text-dark); }
+        .s-meta { font-size: 15px; color: var(--text-light); font-weight: 500; }
+        .date-fixed { white-space: nowrap; font-weight: 700; color: var(--primary-core); }
+
+        /* 
+           ==========================================================================
+           6. INTERACTIVE BUTTON SYSTEM
+           ==========================================================================
+        */
+        .btn { 
+            padding: 18px 40px; 
+            border: none; 
+            border-radius: 24px; 
+            cursor: pointer; 
+            font-weight: 800; 
+            font-size: 16.5px; 
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            transition: var(--transition-smooth);
+        }
+        .btn-sync { 
+            background: #2d3436; color: #00ff00; width: 100%; margin: 40px 0; 
+            font-size: 15px; font-family: 'Courier New', monospace; border: 2px solid #00ff00; 
+            letter-spacing: 3px; padding: 28px; text-transform: uppercase;
+        }
+        .btn-post { 
+            background: var(--primary-core); color: white; width: 100%; 
+            margin-bottom: 30px; padding: 28px; font-size: 18px; 
+            box-shadow: 0 18px 45px rgba(67, 97, 238, 0.35); 
+        }
+        
+        /* 
+           ==========================================================================
+           6.1 ENHANCED DOCUMENT SCANNER UI
+           ==========================================================================
+        */
+        /* 10-Page Slot Grid System */
+        .page-grid { 
+            display: grid; 
+            grid-template-columns: repeat(5, 1fr); 
+            gap: 12px; 
+            margin: 25px 0; 
+        }
+        .page-slot { 
+            aspect-ratio: 1/1; 
+            background: #f8f9fe; 
+            border: 2px dashed var(--primary-core); 
+            border-radius: 15px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            font-size: 11px; 
+            font-weight: 900; 
+            color: var(--primary-core); 
+            cursor: pointer; 
+            position: relative; 
+            overflow: hidden; 
+            transition: 0.3s;
+        }
+        .page-slot.active { 
+            background: #e8f0fe; 
+            border-style: solid; 
+            box-shadow: 0 4px 12px rgba(67, 97, 238, 0.2);
+        }
+        .page-slot img { 
+            position: absolute; 
+            width: 100%; 
+            height: 100%; 
+            object-fit: cover; 
+        }
+        .reset-btn { 
+            background: #ff4757; 
+            color: white; 
+            border: none; 
+            padding: 10px 18px; 
+            border-radius: 12px; 
+            font-size: 12px; 
+            font-weight: 800; 
+            margin-bottom: 15px; 
+            cursor: pointer;
+            display: inline-block;
+        }
+        .pdf-group { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+        .btn-preview { 
+            background: var(--accent-purple); color: white;
+            padding: 12px 24px; text-decoration: none; border-radius: 16px; 
+            font-size: 13px; font-weight: 800; display: inline-flex; align-items: center; 
+        }
+        .btn-file { 
+            background: #f0f4ff; color: var(--primary-core); border: 2.5px solid var(--primary-core); 
+            padding: 10px 24px; text-decoration: none; border-radius: 16px; 
+            font-size: 13px; font-weight: 800; display: inline-flex; align-items: center; 
+        }
+        
+        .btn-action { 
+            color: #d1d8e0; background: none; font-size: 32px; border: none; 
+            cursor: pointer; padding: 8px; transition: transform 0.2s;
+        }
+        .btn-action:hover { color: var(--accent-purple); transform: scale(1.3); }
+
+        /* 
+           ==========================================================================
+           7. FORM CONTAINER & INPUT ELEMENTS
+           ==========================================================================
+        */
+        .box { 
+            background: white; padding: clamp(20px, 5vw, 60px); border-radius: 55px; margin-bottom: 60px; 
+            border: 1px solid var(--border-ui); overflow: hidden; box-shadow: var(--shadow-standard);
+            width: 100%;
+        }
+        .box h4 { 
+            margin: -60px -60px 45px -60px; padding: 65px 40px 45px 40px; 
+            color: white !important; font-size: 26px; font-weight: 900; 
+            background: var(--accent-purple) !important; display: block; 
+            letter-spacing: 1.5px; text-align: center;
+        }
+        
+        label { font-size: 14.5px; font-weight: 800; color: #666; margin-bottom: 15px; display: block; text-transform: uppercase; letter-spacing: 1.5px; }
+
+        input, select, textarea { 
+            padding: 22px; border: 3px solid #eef2f7; border-radius: 25px; width: 100%; 
+            margin-bottom: 35px; font-size: 17px; outline: none; background: #fcfdfe; 
+            color: #333; font-weight: 600; display: block;
+        }
+        input:focus, textarea:focus { border-color: var(--accent-purple); background: white; box-shadow: 0 0 0 10px rgba(114, 9, 183, 0.1); }
+        
+        /* 
+           ==========================================================================
+           8. DYNAMIC BADGES (STATUS CIRCLES)
+           ==========================================================================
+        */
+        .badge-bold { 
+            width: 52px; height: 52px; min-width: 52px; min-height: 52px;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 50%; font-weight: 900; font-size: 20px; 
+            box-shadow: 0 6px 18px rgba(0,0,0,0.12); border: 4px solid transparent; cursor: pointer;
+        }
+        .p-bold { background: #e8f8f0; color: #2ecc71; border-color: #2ecc71; }
+        .a-bold { background: #fdf2f2; color: #e74c3c; border-color: #e74c3c; }
+        .l-bold { background: #fff9e6; color: #f39c12; border-color: #f39c12; }
+
+        .late-arrival-stamp { font-size: 12.5px; font-weight: 900; color: var(--late-color); display: block; margin-top: 4px; }
+        
+        .hidden { display: none !important; }
+        
+        .login-card { 
+            max-width: 550px; margin: 120px auto; padding: 85px; background: white; 
+            border-radius: 70px; text-align: center; border: 1px solid #f1f3f5; 
+            box-shadow: 0 60px 180px rgba(0,0,0,0.18); width: 92%;
+        }
+        .login-card h2 { margin-bottom: 22px; color: var(--accent-purple); font-size: clamp(32px, 8.5vw, 45px); font-weight: 900; }
+
+       .modal { 
+    display: none; 
+    position: fixed !important; 
+    top: 0 !important; 
+    left: 0 !important; 
+    right: 0 !important; 
+    bottom: 0 !important; 
+    width: 100vw !important; 
+    height: 100vh !important; 
+    background: #ffffff !important; 
+    z-index: 2147483647 !important; /* Maximum possible z-index in browsers */
+    margin: 0 !important; 
+    padding: 0 !important;
+    overflow-y: auto; /* Allows scrolling if content is long */
+}
+      .modal-content 
+
+        .target-toggle { display: flex; gap: 15px; margin-bottom: 38px; background: #f0f2f5; padding: 12px; border-radius: 25px; }
+        .target-toggle button { flex: 1; padding: 15px; border: none; border-radius: 20px; font-weight: 800; cursor: pointer; transition: 0.3s; background: transparent; color: #666; font-size: 15.5px; }
+        .target-toggle button.active { background: white; color: var(--accent-purple); box-shadow: 0 6px 15px rgba(0,0,0,0.15); }
+
+        /* 
+           ==========================================================================
+           9. PROFESSIONAL SUCCESS PODIUM RECEIPT DESIGN
+           ==========================================================================
+        */
+       .receipt-ui-box { 
+            border: none; padding:20px 15px 10px 15px; background: white; font-family: 'Arial', sans-serif; 
+            position: relative; color: #222; line-height: 1.4; width: 100%;
+        }
+      .r-header-box { text-align: center; border-bottom: 2px solid #4361ee; padding-bottom: 5px; margin-bottom: 10px; margin-top: 40px; }   .r-logo { width: 65px; height: auto; margin-bottom: 10px; }
+        .r-inst-name { font-size: 20px; font-weight: 900; color: #000; text-transform: uppercase; margin: 0; }
+        .r-inst-addr { font-size: 11px; color: #555; display: block; margin-top: 5px; }
+        .r-title-bar { font-size: 16px; font-weight: 900; text-decoration: underline; margin: 15px 0; text-align: center; color: #000; }
+        
+       .r-data-row { display: flex; justify-content: space-between; border-bottom: 1px dotted #bbb; padding: 4px 0; font-size: 13.5px; }   .r-lbl { font-weight: 600; color: #444; }
+        .r-val { font-weight: 700; color: #000; text-align: right; }
+        
+        .r-final-row { border-bottom: 2px solid #4361ee; margin-top: 10px; padding-bottom: 5px; }
+        .r-final-amt { font-size: 20px; font-weight: 900; color: #4361ee; }
+        
+        .r-narrative-box { background: #f8f9fa; padding: 18px; border: 1px solid #eee; margin-top: -10px; font-size: 12.5px; font-style: italic; color: #333; border-radius: 10px; }
+        .r-footer-box { margin-top: -10px; display: flex; justify-content: space-between; align-items: flex-end; }
+        .r-stamp-img { 
+    width: 100px !important; 
+    height: auto !important; 
+    opacity: 0.9; 
+    margin-top: 15px; 
+    margin-bottom: -10px;
+}
+        .r-thanks { font-size: 14px; font-weight: 700; color: #000; }
+/* Styling for the floating back arrow */
+.back-btn-receipt {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    background: #4361ee;
+    color: white;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    font-weight: bold;
+    cursor: pointer;
+    z-index: 10001; /* Sits above everything */
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+}
+ /* --- NEW PROFILE STYLES --- */
+.profile-img-container { text-align: center; margin-bottom: 25px; }
+
+.profile-avatar { 
+    width: 300px; 
+    height: 300px; 
+    border-radius: 50%; 
+    object-fit: cover; 
+    border: 8px solid var(--primary-core); 
+    box-shadow: var(--shadow-standard); 
+    background: #eee;
+    margin-bottom: 20px;
+}
+.status-pill {
+    padding: 6px 16px; border-radius: 20px; font-size: 13px; font-weight: 800;
+    display: inline-block; margin-top: 10px;
+}
+.status-pending { background: #ffeaa7; color: #d63031; }
+.status-approved { background: #55efc4; color: #00b894; }
+.admin-avatar-small { 
+    width: 60px; /* Increased size */
+    height: 60px; /* Increased size */
+    border-radius: 50%; 
+    object-fit: cover; /* Prevents stretching */
+    border: 2px solid #00ff00; /* Matching the green text theme */
+    box-shadow: 0 0 10px rgba(0, 255, 0, 0.3);
+}
+/* =========================================================
+   MODERN HOMEPAGE & DASHBOARD OVERRIDES (STEP 1)
+   ========================================================= */
+.app-bar {
+    background: linear-gradient(135deg, #1b0a3c 0%, #4361ee 50%, #7209b7 100%) !important;
+    padding: 22px 16px 20px !important;
+    box-shadow: 0 8px 28px rgba(27, 10, 60, 0.28) !important;
+}
+.app-bar-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+}
+.app-bar-logo-wrap {
+    background: #ffffff;
+    padding: 5px 14px;
+    border-radius: 14px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.app-bar-logo-wrap img {
+    height: 44px;
+    width: auto;
+    object-fit: contain;
+    display: block;
+}
+.app-bar h1 {
+    font-size: clamp(20px, 5.8vw, 30px) !important;
+    letter-spacing: 3px !important;
+    margin: 2px 0 0 0 !important;
+}
+.app-bar-tagline {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.88);
+    background: rgba(255, 255, 255, 0.14);
+    padding: 3px 12px;
+    border-radius: 20px;
+}
+.status-bar {
+    background: #141026 !important;
+    color: #38ef7d !important;
+    min-height: 52px !important;
+    padding: 8px 16px !important;
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    border-bottom: 2px solid #2c2352 !important;
+}
+.nav {
+    top: 52px !important;
+    padding: 14px 12px !important;
+    gap: 10px !important;
+}
+.nav-btn {
+    padding: 10px 20px !important;
+    font-size: 13px !important;
+    border-radius: 22px !important;
+}
+
+/* Modern Campus Login Card */
+.login-card {
+    max-width: 430px !important;
+    margin: 28px auto 40px !important;
+    padding: 32px 24px 26px !important;
+    border-radius: 28px !important;
+    border-top: 6px solid #7209b7 !important;
+    box-shadow: 0 22px 55px rgba(27, 10, 60, 0.14) !important;
+    position: relative;
+}
+.login-badge-pill {
+    display: inline-block;
+    background: #f3e5f5;
+    color: #7209b7;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 4px 14px;
+    border-radius: 20px;
+    margin-bottom: 10px;
+}
+.login-card h2 {
+    font-size: 26px !important;
+    color: #1b0a3c !important;
+    margin-bottom: 4px !important;
+}
+.login-sub {
+    font-size: 13px;
+    color: #6c647b;
+    margin-bottom: 18px;
+}
+.login-role-tabs {
+    display: flex;
+    background: #f2effa;
+    padding: 5px;
+    border-radius: 14px;
+    gap: 6px;
+    margin-bottom: 18px;
+}
+.login-role-btn {
+    flex: 1;
+    border: none;
+    background: transparent;
+    padding: 9px 8px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 13px;
+    color: #5c5470;
+    cursor: pointer;
+    transition: 0.2s;
+}
+.login-role-btn.active {
+    background: #ffffff;
+    color: #7209b7;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+}
+.login-card input {
+    padding: 15px 16px !important;
+    border-radius: 14px !important;
+    margin-bottom: 14px !important;
+    font-size: 15px !important;
+    border: 2px solid #e6dff5 !important;
+}
+.login-pass-wrap {
+    position: relative;
+    margin-bottom: 16px;
+}
+.login-pass-wrap input {
+    padding-right: 46px !important;
+    margin-bottom: 0 !important;
+}
+.login-eye-toggle {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    font-size: 18px;
+    cursor: pointer;
+    padding: 4px;
+}
+.login-submit-btn {
+    background: linear-gradient(135deg, #4361ee 0%, #7209b7 55%, #f72585 100%) !important;
+    padding: 16px !important;
+    border-radius: 16px !important;
+    font-size: 16px !important;
+    margin-bottom: 18px !important;
+    box-shadow: 0 10px 24px rgba(114, 9, 183, 0.3) !important;
+}
+.login-highlights {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 16px;
+}
+.login-hl-chip {
+    background: #f8f6fc;
+    border: 1px solid #ebe4f7;
+    border-radius: 12px;
+    padding: 8px 4px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #3b0f75;
+    line-height: 1.3;
+}
+.login-inst-footer {
+    border-top: 1px dashed #dfd6f2;
+    padding-top: 12px;
+    font-size: 11.5px;
+    color: #6c647b;
+    line-height: 1.5;
+}
+
+/* Post-Login Home Dashboard */
+.dash-welcome-card {
+    background: linear-gradient(135deg, #1b0a3c 0%, #4361ee 55%, #7209b7 100%);
+    color: #ffffff;
+    border-radius: 26px;
+    padding: 22px 20px;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: 0 14px 34px rgba(67, 97, 238, 0.28);
+}
+.dash-avatar {
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid #ffffff;
+    background: rgba(255, 255, 255, 0.2);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+}
+.dash-welcome-meta h3 {
+    margin: 0 0 3px 0;
+    font-size: 19px;
+    font-weight: 800;
+    line-height: 1.25;
+}
+.dash-welcome-meta p {
+    margin: 0;
+    font-size: 12.5px;
+    opacity: 0.9;
+}
+.dash-id-pill {
+    display: inline-block;
+    margin-top: 6px;
+    background: rgba(255, 255, 255, 0.2);
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+}
+.dash-kpi-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+.dash-kpi-card {
+    background: #ffffff;
+    border-radius: 20px;
+    padding: 16px 14px;
+    border-left: 5px solid #4361ee;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05);
+    cursor: pointer;
+    transition: transform 0.15s;
+}
+.dash-kpi-card:active { transform: scale(0.97); }
+.dash-kpi-card.kpi-green { border-left-color: #2ecc71; background: #f3fcf6; }
+.dash-kpi-card.kpi-blue { border-left-color: #4361ee; background: #f2f5ff; }
+.dash-kpi-card.kpi-pink { border-left-color: #f72585; background: #fff3f8; }
+.dash-kpi-card.kpi-amber { border-left-color: #f39c12; background: #fff9ef; }
+.dash-kpi-lbl {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: #6c647b;
+    letter-spacing: 0.4px;
+}
+.dash-kpi-val {
+    font-size: 22px;
+    font-weight: 900;
+    color: #1b0a3c;
+    margin: 4px 0 2px;
+}
+.dash-kpi-sub {
+    font-size: 11px;
+    color: #7b738b;
+    font-weight: 600;
+}
+.dash-section-title {
+    font-size: 14px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: #4a148c;
+    margin: 6px 4px 12px;
+}
+.dash-shortcuts-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 22px;
+}
+.dash-shortcut-tile {
+    background: #ffffff;
+    border: 1px solid #ebe4f7;
+    border-radius: 18px;
+    padding: 14px 8px;
+    text-align: center;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+    transition: transform 0.15s;
+}
+.dash-shortcut-tile:active { transform: scale(0.96); }
+.dash-shortcut-tile .sc-ico {
+    font-size: 24px;
+    display: block;
+    margin-bottom: 5px;
+}
+.dash-shortcut-tile .sc-txt {
+    font-size: 12px;
+    font-weight: 800;
+    color: #2d3436;
+}
+.dash-feed-card {
+    background: #ffffff;
+    border-radius: 22px;
+    padding: 18px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05);
+}
+.dash-feed-item {
+    padding: 10px 0;
+    border-bottom: 1px dashed #ebe4f7;
+    font-size: 13px;
+}
+.dash-feed-item:last-child { border-bottom: none; padding-bottom: 0; }
+
+/* === ORGANIZED NOTES LIBRARY / CABINET === */
+.lib-toolbar {
+    background: #ffffff;
+    border-radius: 22px;
+    padding: 16px;
+    margin: 18px 0;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05);
+    border: 1px solid #ebe4f7;
+}
+.lib-search {
+    width: 100%;
+    padding: 13px 16px !important;
+    border-radius: 14px !important;
+    border: 2px solid #e6dff5 !important;
+    margin-bottom: 12px !important;
+    font-size: 14px !important;
+}
+.lib-pills {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+}
+.lib-pills::-webkit-scrollbar { display: none; }
+.lib-pill {
+    flex: 0 0 auto;
+    border: 1.5px solid #dfd6f2;
+    background: #f8f6fc;
+    color: #4a148c;
+    padding: 7px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: 0.2s;
+}
+.lib-pill.active {
+    background: var(--accent-purple);
+    color: #ffffff;
+    border-color: var(--accent-purple);
+}
+.lib-cabinet {
+    background: #ffffff;
+    border-radius: 22px;
+    margin-bottom: 16px;
+    overflow: hidden;
+    border: 1px solid #ebe4f7;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.04);
+}
+.lib-cabinet-head {
+    background: linear-gradient(135deg, #4361ee, #7209b7);
+    color: #ffffff;
+    padding: 16px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    font-weight: 800;
+    font-size: 15px;
+    user-select: none;
+}
+.lib-count-badge {
+    background: rgba(255, 255, 255, 0.22);
+    padding: 3px 11px;
+    border-radius: 14px;
+    font-size: 11.5px;
+    font-weight: 800;
+}
+.lib-cabinet-body {
+    padding: 10px 16px;
+}
+.lib-cabinet-body.collapsed {
+    display: none;
+}
+.lib-note-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 4px;
+    border-bottom: 1px dashed #ebe4f7;
+}
+.lib-note-row:last-child { border-bottom: none; }
+.lib-note-title { font-weight: 800; font-size: 15px; color: #1b0a3c; }
+.lib-note-desc { font-size: 12.5px; color: #555; margin-top: 2px; }
+.lib-note-meta { font-size: 11px; color: #888; margin-top: 4px; font-weight: 600; }
+
+/* === EXACT FEE RECEIPT APP DESIGN & STRUCTURE === */
+.sp-fee-receipt-wrap {
+    background-color: #f3f0fa;
+    min-height: 100vh;
+    padding: 64px 12px 30px;
+    margin: -20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+.sp-fee-receipt-wrap .receipt-container {
+    width: 100%;
+    max-width: 560px;
+    border: 1px solid #e3dbf3;
+    border-top: 6px solid #673AB7;
+    padding: 20px;
+    margin-top: 8px;
+    border-radius: 18px;
+    background: #ffffff;
+    box-shadow: 0 10px 28px rgba(59, 15, 117, 0.12);
+    position: relative;
+    overflow: hidden;
+    font-family: 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+    line-height: 1.6;
+    color: #333;
+}
+.sp-fee-receipt-wrap .receipt-container * {
+    font-family: 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+}
+.sp-fee-receipt-wrap .student-photo-on-receipt-container {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    border: 2px solid #7b1fa2;
+    padding: 3px;
+    border-radius: 12px;
+    background-color: #ffffff;
+    box-shadow: 0 4px 12px rgba(123, 31, 162, 0.22);
+    z-index: 2;
+}
+.sp-fee-receipt-wrap .receipt-student-photo {
+    width: 68px;
+    height: 86px;
+    object-fit: cover;
+    display: block;
+    border-radius: 8px;
+}
+.sp-fee-receipt-wrap .company-header {
+    text-align: center;
+    background: linear-gradient(135deg, #f8f5ff 0%, #eef3ff 100%);
+    margin: -20px -20px 18px -20px;
+    padding: 18px 8px 14px;
+    border-bottom: 2px dashed #d1c4e9;
+}
+.sp-fee-receipt-wrap .company-header img.company-logo-preview {
+    max-height: 76px;
+    max-width: calc(100% - 95px);
+    margin-bottom: 8px;
+    object-fit: contain;
+    background: transparent !important;
+    mix-blend-mode: multiply;
+}
+.sp-fee-receipt-wrap .company-header h3 {
+    margin-bottom: 5px;
+    font-size: 1.2em;
+    font-weight: 800;
+    color: #3b0f75;
+    letter-spacing: -0.2px;
+}
+.sp-fee-receipt-wrap .company-header p {
+    font-size: clamp(9.5px, 2.85vw, 12.5px) !important;
+    color: #5c5470;
+    line-height: 1.4;
+    margin: 0;
+}
+.sp-fee-receipt-wrap h2.receipt-title {
+    display: table;
+    margin: 0 auto 18px;
+    padding: 6px 26px;
+    background: linear-gradient(135deg, #4a148c 0%, #7b1fa2 55%, #d81b60 100%);
+    color: #ffffff;
+    font-size: 1em;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    border-radius: 25px;
+    box-shadow: 0 4px 12px rgba(123, 31, 162, 0.28);
+}
+.sp-fee-receipt-wrap .receipt-details {
+    margin-bottom: 16px;
+    border: 1px solid #ede7f6;
+    border-radius: 12px;
+    overflow: hidden;
+}
+.sp-fee-receipt-wrap .detail-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 10px;
+    border-bottom: 1px solid #f2eef9;
+    flex-wrap: nowrap;
+    gap: 6px;
+    font-size: 0.93em;
+}
+.sp-fee-receipt-wrap .detail-row:nth-child(even) {
+    background-color: #faf8ff;
+}
+.sp-fee-receipt-wrap .detail-row:last-child {
+    border-bottom: none;
+}
+.sp-fee-receipt-wrap .detail-label {
+    font-weight: 600;
+    color: #6c647b;
+    width: auto !important;
+    min-width: 78px;
+    flex-shrink: 0;
+    margin-right: 8px;
+    white-space: nowrap;
+}
+.sp-fee-receipt-wrap .detail-value {
+    text-align: right;
+    flex-grow: 1;
+    word-break: break-word;
+    color: #1f1235;
+    font-weight: 600;
+    font-size: 0.88em;
+}
+.sp-fee-receipt-wrap .val-receipt-no {
+    color: #512da8;
+    font-weight: 800;
+}
+.sp-fee-receipt-wrap .val-receipt-from {
+    font-weight: 800;
+    font-size: 1.05em;
+    color: #1f1235;
+}
+.sp-fee-receipt-wrap .val-receipt-feemonth {
+    color: #5e35b1;
+    font-weight: 700;
+    white-space: nowrap;
+    font-size: clamp(10px, 3vw, 13px) !important;
+}
+.sp-fee-receipt-wrap .detail-value.amount {
+    flex-grow: 0;
+    margin-left: auto;
+    font-weight: 800;
+    font-size: 1.05em;
+    color: #1b5e20;
+    background: #e8f5e9;
+    border: 1px solid #c8e6c9;
+    padding: 2px 9px;
+    border-radius: 8px;
+    white-space: nowrap;
+}
+.sp-fee-receipt-wrap .summary-stamp-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 12px;
+}
+.sp-fee-receipt-wrap .receipt-summary {
+    flex: 1;
+    margin-top: 0 !important;
+    padding: 12px 14px;
+    background: #f5f2fb;
+    border-left: 4px solid #7b1fa2;
+    border-radius: 10px;
+    font-size: 0.89em;
+    color: #362c4d;
+    line-height: 1.5;
+}
+.sp-fee-receipt-wrap .receipt-summary strong {
+    font-weight: 700;
+    color: #4a148c;
+}
+.sp-fee-receipt-wrap .receipt-signature {
+    flex-shrink: 0;
+    margin-top: 0 !important;
+    text-align: right;
+}
+.sp-fee-receipt-wrap .receipt-signature img {
+    max-width: 90px !important;
+    max-height: 90px !important;
+    object-fit: contain;
+    display: block;
+}
+.sp-fee-receipt-wrap .receipt-footer {
+    margin-top: 14px;
+    padding-top: 10px;
+    border-top: 1px dashed #d1c4e9;
+    font-size: 0.8em;
+    color: #7b738b;
+    text-align: center;
+    font-weight: 500;
+}
+.sp-fee-close-btn {
+    position: fixed;
+    top: 14px;
+    left: 14px;
+    z-index: 99999;
+    background: linear-gradient(135deg, #4a148c 0%, #7b1fa2 100%);
+    color: #ffffff;
+    border: none;
+    border-radius: 50%;
+    width: 42px;
+    height: 42px;
+    font-size: 20px;
+    font-weight: 800;
+    box-shadow: 0 4px 14px rgba(59, 15, 117, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+/* === RECEIPT ACTION BUTTONS, EMAIL BOX & FULL-SCREEN SHOT MODE === */
+.sp-fee-actions {
+    width: 100%;
+    max-width: 560px;
+    display: flex;
+    justify-content: space-around;
+    gap: 10px;
+    margin-top: 16px;
+    padding: 8px 0 12px;
+}
+.sp-fee-btn-shot {
+    flex: 1;
+    background: linear-gradient(135deg, #673AB7 0%, #9C27B0 100%);
+    color: #ffffff;
+    border: none;
+    border-radius: 12px;
+    padding: 13px 12px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 5px 15px rgba(103, 58, 183, 0.3);
+}
+/* Exact Screenshot Preview Mode (1:1 Match with Fee Receipt App) */
+body.sp-screenshot-mode {
+    overflow: hidden !important;
+}
+body.sp-screenshot-mode #editModal .modal-content {
+    padding: 0 !important;
+}
+body.sp-screenshot-mode .sp-fee-close-btn,
+body.sp-screenshot-mode .sp-fee-actions {
+    display: none !important;
+}
+body.sp-screenshot-mode .sp-fee-receipt-wrap {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    margin: 0;
+    padding: 0;
+    background-color: #ffffff;
+    z-index: 200;
+    display: block;
+}
+body.sp-screenshot-mode .sp-fee-receipt-wrap .receipt-container {
+    width: 100%;
+    max-width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 12px 10px 14px;
+    border: none;
+    border-top: none;
+    box-shadow: none;
+    border-radius: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    font-size: clamp(8.5px, 1.7vh, 12px);
+}
+body.sp-screenshot-mode .sp-fee-receipt-wrap .company-header {
+    margin: -12px -10px 8px -10px;
+    padding: 10px 8px 8px;
+}
+body.sp-screenshot-mode .sp-fee-receipt-wrap .company-header img.company-logo-preview {
+    max-height: 46px;
+    margin-bottom: 4px;
+}
+body.sp-screenshot-mode .sp-fee-receipt-wrap .company-header h3 {
+    font-size: 1.15em;
+}
+body.sp-screenshot-mode .sp-fee-receipt-wrap .company-header p {
+    font-size: 0.8em !important;
+    line-height: 1.3;
+}
+body.sp-screenshot-mode .sp-fee-receipt-wrap .student-photo-on-receipt-container {
+    top: 10px;
+    right: 10px;
+}
+body.sp-screenshot-mode .sp-fee-receipt-wrap .receipt-student-photo {
+    width: 50px;
+    height: 62px;
+}
+body.sp-screenshot-mode .sp-fee-receipt-wrap h2.receipt-title {
+    align-self: center !important;
+    text-align: center !important;
+    width: auto !important;
+    margin: 4px auto 8px !important;
+    padding: 4px 22px;
+    font-size: 1.05em;
+}
+body.sp-screenshot-mode .sp-fee-receipt-wrap .receipt-details {
+    flex-shrink: 0;
+    margin-bottom: 8px;
+}
+body.sp-screenshot-mode .sp-fee-receipt-wrap .detail-row {
+    padding: 3px 8px;
+    font-size: 0.95em;
+}
+body.sp-screenshot-mode .sp-fee-receipt-wrap .detail-value.amount {
+    padding: 1px 8px;
+    font-size: 1.08em;
+}
+body.sp-screenshot-mode .sp-fee-receipt-wrap .summary-stamp-row {
+    margin-top: 12px;
+    margin-bottom: auto;
+    flex-shrink: 0;
+    gap: 12px;
+    align-items: center;
+}
+body.sp-screenshot-mode .sp-fee-receipt-wrap .summary-stamp-row .receipt-summary {
+    padding: 16px 14px;
+    font-size: 0.96em;
+    line-height: 1.5;
+    border-left-width: 5px;
+}
+body.sp-screenshot-mode .sp-fee-receipt-wrap .summary-stamp-row .receipt-signature img {
+    max-width: 94px !important;
+    max-height: 94px !important;
+}
+body.sp-screenshot-mode .sp-fee-receipt-wrap .receipt-footer {
+    margin-top: 6px;
+    padding-top: 6px;
+    flex-shrink: 0;
+}
+#spCloseScreenshotBtn {
+    position: fixed;
+    bottom: 15px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 2147483647;
+    background-color: #757575;
+    color: #ffffff;
+    border: none;
+    border-radius: 10px;
+    padding: 11px 22px;
+    font-size: 14px;
+    font-weight: 700;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    cursor: pointer;
+}
+
+/* =========================================================
+   MODERN GRAPHICS, UNIFIED CABINETS, SEARCH & LATE FEE ALERT
+   ========================================================= */
+body {
+    background: linear-gradient(180deg, #f3f0fa 0%, #eef2ff 50%, #f8f6fc 100%) !important;
+}
+.login-addr-line {
+    display: inline-block;
+    font-size: clamp(9.5px, 2.85vw, 11.5px);
+    white-space: nowrap;
+}
+.nav {
+    background: rgba(255, 255, 255, 0.94) !important;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    padding: 12px 12px !important;
+    gap: 8px !important;
+    border-bottom: 1px solid #e6dff5 !important;
+    box-shadow: 0 6px 22px rgba(27, 10, 60, 0.07) !important;
+}
+.nav-btn {
+    padding: 9px 16px !important;
+    font-size: 13px !important;
+    border-radius: 22px !important;
+    background: #f4f1fb !important;
+    color: #4a3f66 !important;
+    border: 1px solid #e7e0f6 !important;
+    position: relative;
+    transition: all 0.22s ease !important;
+}
+.nav-btn.active {
+    background: linear-gradient(135deg, #4361ee 0%, #7209b7 100%) !important;
+    color: #ffffff !important;
+    border-color: transparent !important;
+    box-shadow: 0 6px 18px rgba(114, 9, 183, 0.32) !important;
+    transform: translateY(-2px) !important;
+}
+.nav-logout-btn {
+    background: #fff1f2 !important;
+    color: #e11d48 !important;
+    border: 1px solid #fecdd3 !important;
+    margin-left: auto;
+}
+.late-tab-dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #ff1744;
+    margin-left: 6px;
+    box-shadow: 0 0 0 0 rgba(255, 23, 68, 0.85);
+    animation: redDotPulse 1.1s infinite;
+    vertical-align: middle;
+}
+@keyframes redDotPulse {
+    0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(255, 23, 68, 0.85); }
+    70% { transform: scale(1.15); box-shadow: 0 0 0 8px rgba(255, 23, 68, 0); }
+    100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(255, 23, 68, 0); }
+}
+
+/* Red Blinking Late Fee Alert Banner */
+@keyframes lateFeeBlink {
+    0%, 100% {
+        background: linear-gradient(135deg, #b71c1c 0%, #e53935 100%);
+        box-shadow: 0 0 0 0 rgba(229, 57, 53, 0.75), 0 10px 26px rgba(183, 28, 28, 0.35);
+        border-color: #ff8a80;
+    }
+    50% {
+        background: linear-gradient(135deg, #ff1744 0%, #d50000 100%);
+        box-shadow: 0 0 0 10px rgba(255, 23, 68, 0), 0 14px 32px rgba(255, 23, 68, 0.55);
+        border-color: #ffffff;
+    }
+}
+.late-fee-blink-banner {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 18px;
+    border-radius: 20px;
+    margin-bottom: 18px;
+    color: #ffffff;
+    border: 2.5px solid #ff8a80;
+    cursor: pointer;
+    animation: lateFeeBlink 1.15s ease-in-out infinite;
+}
+.late-fee-blink-icon {
+    font-size: 28px;
+    flex-shrink: 0;
+    line-height: 1;
+}
+.late-fee-blink-body {
+    flex: 1;
+}
+.late-fee-blink-title {
+    font-size: 14px;
+    font-weight: 900;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+}
+.late-fee-blink-text {
+    font-size: 12.5px;
+    font-weight: 600;
+    opacity: 0.96;
+    line-height: 1.4;
+}
+.late-fee-blink-pill {
+    background: rgba(255, 255, 255, 0.22);
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    padding: 5px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 900;
+    white-space: nowrap;
+}
+
+/* Modern Section, Card, Box & Form Refinements */
+section {
+    max-width: 960px !important;
+    padding: 22px 14px 40px !important;
+}
+.card {
+    border-radius: 26px !important;
+    box-shadow: 0 10px 28px rgba(27, 10, 60, 0.07) !important;
+    border: 1px solid #ebe4f7 !important;
+    margin-bottom: 22px !important;
+}
+.card-header {
+    padding: 20px 18px !important;
+    min-height: auto !important;
+    font-size: clamp(17px, 4.6vw, 22px) !important;
+    background: linear-gradient(135deg, #1b0a3c 0%, #4361ee 55%, #7209b7 100%) !important;
+    gap: 4px !important;
+}
+.row {
+    padding: 16px 18px !important;
+    gap: 12px !important;
+    border-bottom: 1px dashed #ebe4f7 !important;
+}
+.row:last-child { border-bottom: none !important; }
+.s-name { font-size: 16px !important; color: #1b0a3c !important; }
+.s-meta { font-size: 12.5px !important; color: #6c647b !important; }
+
+.box {
+    padding: 22px 18px !important;
+    border-radius: 26px !important;
+    margin-bottom: 24px !important;
+    box-shadow: 0 10px 28px rgba(27, 10, 60, 0.07) !important;
+    border: 1px solid #ebe4f7 !important;
+}
+.box h4 {
+    margin: -22px -18px 20px -18px !important;
+    padding: 18px 16px !important;
+    font-size: 18px !important;
+    letter-spacing: 0.8px !important;
+    background: linear-gradient(135deg, #1b0a3c 0%, #4361ee 55%, #7209b7 100%) !important;
+}
+label {
+    font-size: 12px !important;
+    color: #512da8 !important;
+    margin-bottom: 7px !important;
+    letter-spacing: 0.7px !important;
+}
+input, select, textarea {
+    padding: 13px 15px !important;
+    border: 2px solid #e6dff5 !important;
+    border-radius: 14px !important;
+    margin-bottom: 16px !important;
+    font-size: 14.5px !important;
+    background: #faf8fe !important;
+}
+input:focus, select:focus, textarea:focus {
+    border-color: #7209b7 !important;
+    background: #ffffff !important;
+    box-shadow: 0 0 0 4px rgba(114, 9, 183, 0.12) !important;
+}
+.target-toggle {
+    padding: 6px !important;
+    border-radius: 16px !important;
+    margin-bottom: 18px !important;
+    background: #f2effa !important;
+    gap: 6px !important;
+}
+.target-toggle button {
+    padding: 10px 8px !important;
+    border-radius: 12px !important;
+    font-size: 13px !important;
+}
+.btn-post {
+    padding: 15px 20px !important;
+    font-size: 15px !important;
+    border-radius: 16px !important;
+    margin-bottom: 10px !important;
+    background: linear-gradient(135deg, #4361ee 0%, #7209b7 100%) !important;
+    box-shadow: 0 8px 22px rgba(67, 97, 238, 0.28) !important;
+}
+.btn-sync {
+    padding: 14px 16px !important;
+    margin: 0 0 18px 0 !important;
+    font-size: 12.5px !important;
+    letter-spacing: 1.4px !important;
+    border-radius: 16px !important;
+    background: linear-gradient(135deg, #141026, #241b47) !important;
+    color: #38ef7d !important;
+    border: 1.5px solid #38ef7d !important;
+}
+.scanner-panel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 20px 14px;
+    margin-bottom: 18px;
+    border: 2px dashed #7209b7;
+    border-radius: 18px;
+    background: #f8f5ff;
+    color: #4a148c;
+    cursor: pointer;
+    text-align: center;
+}
+.scanner-panel i { font-style: normal; font-size: 26px; }
+.scanner-panel span { font-weight: 800; font-size: 13.5px; }
+.scanner-panel small { font-size: 11.5px; color: #6c647b; text-transform: none; letter-spacing: 0; }
+.badge-bold {
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 44px !important;
+    min-height: 44px !important;
+    font-size: 17px !important;
+    border-width: 3px !important;
+}
+.btn-preview {
+    padding: 8px 14px !important;
+    border-radius: 12px !important;
+    font-size: 12px !important;
+    background: linear-gradient(135deg, #4361ee, #7209b7) !important;
+}
+.btn-action {
+    font-size: 20px !important;
+    padding: 4px 6px !important;
+}
+.profile-avatar {
+    width: 150px !important;
+    height: 150px !important;
+    border-width: 5px !important;
+    margin-bottom: 12px !important;
+}
+
+/* Score & Status Pills inside Cabinets */
+.score-pill {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 11.5px;
+    font-weight: 900;
+    margin-left: 6px;
+}
+.score-high { background: #e8f8f0; color: #1b8a4b; border: 1px solid #a7e9c3; }
+.score-mid { background: #fff8e1; color: #b7791f; border: 1px solid #f6d58e; }
+.score-low { background: #ffebee; color: #c62828; border: 1px solid #ffcdd2; }
+.hw-due-pill {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 800;
+    margin-left: 6px;
+}
+.hw-due-ok { background: #e8f0fe; color: #1565c0; }
+.hw-due-late { background: #ffebee; color: #c62828; }
+
+/* Tab Hero Summary Cards */
+.tab-hero-card {
+    background: linear-gradient(135deg, #1b0a3c 0%, #4361ee 55%, #7209b7 100%);
+    color: #ffffff;
+    border-radius: 24px;
+    padding: 22px 18px;
+    margin-bottom: 18px;
+    text-align: center;
+    box-shadow: 0 12px 28px rgba(67, 97, 238, 0.25);
+}
+.tab-hero-card.hero-green {
+    background: linear-gradient(135deg, #0f766e 0%, #10b981 100%);
+    box-shadow: 0 12px 28px rgba(16, 185, 129, 0.25);
+}
+.tab-hero-card.hero-dark {
+    background: linear-gradient(135deg, #1e1b4b 0%, #312e81 55%, #4338ca 100%);
+    border-bottom: 5px solid #fee440;
+}
+.tab-hero-lbl {
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    opacity: 0.88;
+}
+.tab-hero-val {
+    font-size: 34px;
+    font-weight: 900;
+    margin: 4px 0;
+    line-height: 1.15;
+}
+.tab-hero-sub {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.18);
+    padding: 4px 14px;
+    border-radius: 14px;
+    font-size: 12.5px;
+    font-weight: 700;
+    margin-top: 4px;
+}
+</style>
+</head>
+<body>
+
+    <div class="app-bar">
+     <div class="app-bar-inner">
+         <div class="app-bar-logo-wrap">
+             <img src="https://lh3.googleusercontent.com/d/1GEheWe0Grio7H2-x2AkfVrveQbsFnVAK" alt="Success Podium" onerror="this.parentElement.style.display='none'">
+         </div>
+         <h1>SUCCESS PODIUM</h1>
+         <span class="app-bar-tagline">Coaching Institute • Master Portal</span>
+     </div>
+ </div>
+    <!-- TRIGGER FOR LATE CLOCK -->
+    <input type="time" id="lateTimeTrigger" style="position:fixed; top:-1000px" onchange="applyLateTime()">
+    
+    <div id="status" class="status-bar">📡 MASTER PRO VIRTUAL CAMPUS ONLINE</div>
+
+    <div id="mainNav" class="nav hidden">
+<button id="n-home" class="nav-btn" onclick="showTab('homeDash')">🏠 Home</button>
+        <button id="n-profile" class="nav-btn" onclick="showTab('profile')">👤 Profile</button>
+        <button id="n-mark" class="nav-btn" onclick="showTab('marking')">📅 Attendance</button>
+        <button id="n-test" class="nav-btn" onclick="showTab('tests')">🏆 Tests</button>
+        <button id="n-hw" class="nav-btn" onclick="showTab('hw')">📝 Homework</button>
+        <button id="n-notes" class="nav-btn" onclick="showTab('notes')">📚 Notes</button>
+        <button id="n-fee" class="nav-btn" onclick="showTab('fees')">💳 Fees</button>
+        <button id="n-reports" class="nav-btn" onclick="showTab('reports')">📊 Reports</button>
+        <button id="n-mgmt" class="nav-btn admin-only hidden" onclick="showTab('mgmt')">⚙️ Manage</button>
+        <button class="nav-btn nav-logout-btn" onclick="handleLogout()">🚪 Sign Out</button>
+    </div>
+
+   <div class="login-card" id="loginArea">
+     <span class="login-badge-pill">Virtual Campus Portal</span>
+     <h2>Welcome Back</h2>
+     <p class="login-sub">Sign in to access your Success Podium dashboard</p>
+
+     <div class="login-role-tabs">
+         <button type="button" class="login-role-btn active" id="roleStudentBtn" onclick="setLoginRoleMode('student')">🎓 Student / Parent</button>
+         <button type="button" class="login-role-btn" id="roleAdminBtn" onclick="setLoginRoleMode('admin')">🛡️ Admin</button>
+     </div>
+
+     <input type="text" id="userInput" placeholder="Student Username" onkeydown="if(event.key==='Enter') handleLogin()">
+     <div class="login-pass-wrap">
+         <input type="password" id="passInput" placeholder="Password / PIN" onkeydown="if(event.key==='Enter') handleLogin()">
+         <button type="button" class="login-eye-toggle" title="Show/Hide Password" onclick="var p=document.getElementById('passInput'); p.type=p.type==='password'?'text':'password';">👁️</button>
+     </div>
+
+     <button class="btn btn-post login-submit-btn" onclick="handleLogin()">Authorized Sign-In →</button>
+
+     <div class="login-highlights">
+         <div class="login-hl-chip">📊<br>Attendance &amp; Marks</div>
+         <div class="login-hl-chip">📚<br>Notes &amp; Homework</div>
+         <div class="login-hl-chip">💳<br>Digital Fee Receipts</div>
+     </div>
+
+     <div class="login-inst-footer">
+         <b>Success Podium Coaching Institute</b><br>
+         <span class="login-addr-line">A-117, Rehana Apartment, Johri Farm, New&nbsp;Delhi&nbsp;-&nbsp;25</span><br>
+         📞 9990761961 • ✉️ successpodiumei@gmail.com
+     </div>
+ </div>
+
+ <!-- 0. HOME DASHBOARD (POST-LOGIN) -->
+ <section id="homeDash">
+     <div id="homeDashContent"></div>
+ </section>
+
+    <!-- 1. ATTENDANCE REGISTRY -->
+    <section id="marking">
+        <button class="btn btn-sync admin-only hidden" onclick="pushToCloud()">💾 PUSH ATTENDANCE REGISTRY TO CLOUD</button>
+        <div class="box admin-only hidden">
+            <h4>Daily Presence Registry</h4>
+            <label>Current Session Date</label>
+            <input type="date" id="datePicker" onchange="renderAttendance()">
+        </div>
+        <div id="attendanceGrid"></div>
+    </section>
+
+    <!-- 2. ACADEMIC TESTS + SCANNER -->
+    <section id="tests">
+        <button class="btn btn-sync admin-only hidden" onclick="pushToCloud()">💾 PUSH PERFORMANCE DATA TO CLOUD</button>
+        <div class="box admin-only hidden">
+            <h4>Evaluation Data Entry</h4>
+            <label>Test Date</label><input type="date" id="testDate">
+            <label>Select Student Profile</label><select id="testStudentSel" onchange="renderTests()"></select>
+            <div style="display:flex; flex-wrap:wrap; gap:18px">
+                <div style="flex:1; min-width:250px;"><label>Subject</label><input type="text" id="testSub" placeholder="e.g. Science"></div>
+                <div style="flex:1; min-width:100px;"><label>Marks Obt.</label><input type="number" id="mObtained"></div>
+                <div style="flex:1; min-width:100px;"><label>Max marks</label><input type="number" id="mTotal"></div>
+            </div>
+     <label>DIRECT PDF UPLOAD (Optional)</label><input type="file" id="testPdfFile" accept="application/pdf" style="margin-bottom:20px;">       
+  <label>UPLOAD TEST PAGES (CLICK EACH SLOT FOR A PAGE)</label>
+<button type="button" class="reset-btn" onclick="clearSlots('test')">Reset All Slots</button>
+<div class="page-grid" id="testGrid"></div>
+
+            <button class="btn btn-post" onclick="saveTest()" style="background:var(--accent-purple)">Commit Score to Record</button>
+        </div>
+        <div id="testHistory"></div>
+    </section>
+
+    <!-- 3. HOMEWORK BROADCASTING + SCANNER -->
+    <section id="hw">
+        <button class="btn btn-sync admin-only hidden" onclick="pushToCloud()">💾 PUSH HOMEWORK REPOSITORY TO CLOUD</button>
+        <div class="box admin-only hidden">
+            <h4>Homework Broadcasting</h4>
+            <div class="target-toggle">
+                <button id="hwTargetBatch" class="active" onclick="setHwTarget('batch')">Whole Batch</button>
+                <button id="hwTargetClass" onclick="setHwTarget('class')">Classwise</button>
+                <button id="hwTargetIndiv" onclick="setHwTarget('student')">Single Student</button>
+            </div>
+            <div id="hwBatchContainer"><label>Select Target Batch</label><select id="hwBatchSel"></select></div>
+            <div id="hwClassContainer" class="hidden"><label>Select Target Class</label><select id="hwClassSel"></select></div>
+            <div id="hwIndivContainer" class="hidden"><label>Select Specific Student</label><select id="hwStudentSelIndiv"></select></div>
+            <label>Subject</label><input type="text" id="hwSub" placeholder="e.g. Mathematics, Science, English">
+            <label>Assignment Task Details</label><textarea id="hwTask" placeholder="Instructions..." rows="4"></textarea>
+            <div style="display:flex; flex-wrap:wrap; gap:20px">
+                <div style="flex:1; min-width:180px;"><label>ISSUED ON</label><input type="date" id="hwDate"></div>
+                <div style="flex:1; min-width:180px;"><label>DEADLINE</label><input type="date" id="hwDue"></div>
+            </div>
+    <label>DIRECT PDF UPLOAD (Optional)</label><input type="file" id="hwPdfFile" accept="application/pdf" style="margin-bottom:20px;">        
+  <label>UPLOAD ASSIGNMENT PAGES (CLICK EACH SLOT FOR A PAGE)</label>
+<button type="button" class="reset-btn" onclick="clearSlots('hw')">Reset All Slots</button>
+<div class="page-grid" id="hwGrid"></div>
+
+            <button class="btn btn-post" onclick="saveHw()">Broadcast Assignment</button>
+        </div>
+        <div id="hwList"></div>
+    </section>
+
+    <!-- 4. FINANCIAL LEDGER (BRIDGED) + SCANNER -->
+    <section id="fees">
+        <div style="background:#e8f0fe; color:#1565c0; padding:20px; border-radius:25px; margin-bottom:25px; font-weight:800; text-align:center; border: 2px solid #1565c0;">
+            ⚡ AUTO-BRIDGE ACTIVE: Syncing Individual Student Due-Dates
+        </div>
+        <button class="btn btn-sync admin-only hidden" onclick="pushToCloud()">💾 PUSH PORTAL RECORDS TO CLOUD</button>
+        <div class="box admin-only hidden">
+            <h4>Manual Local Ledger Entry</h4>
+            <label>Student Entity</label><select id="feeStudentSel" onchange="renderFees()"></select>
+            <div style="display:flex; flex-wrap:wrap; gap:22px">
+                <div style="flex:1; min-width:180px;"><label>Fee Month</label><select id="feeMonth"><option>January</option><option>February</option><option>March</option><option>April</option><option>May</option><option>June</option><option>July</option><option>August</option><option>September</option><option>October</option><option>November</option><option>December</option></select></div>
+                <div style="flex:1; min-width:180px;"><label>Amount (₹)</label><input type="number" id="feeAmt" placeholder="INR"></div>
+            </div>
+            
+        <label>UPLOAD RECEIPT PHOTOS (SELECT FROM GALLERY)</label>
+<label for="feeFile" class="scanner-panel">
+    <i>📂</i>
+    <span>SELECT RECEIPT PAGES</span>
+    <small>Merge multiple receipt photos into 1 PDF</small>
+    <input type="file" id="feeFile" class="hidden" accept="image/*, application/pdf" multiple>
+</label>
+
+            <button class="btn btn-post" style="background:var(--accent-purple)" onclick="saveFee()">Finalize Local Record</button>
+        </div>
+        <div id="feeHistory"></div>
+    </section>
+
+    <!-- 5. ANALYTICS SUITE -->
+    <section id="reports">
+        <div class="box admin-only hidden">
+            <h4>📊 Performance Analytics Generation</h4>
+            <input type="text" id="repAdminSearch" class="lib-search" placeholder="🔍 Quick search student name..." oninput="filterReportDropdown(this.value)">
+            <select id="repStudent" onchange="generateReport()"></select>
+        </div>
+        <div id="reportContainer" class="hidden"></div>
+    </section>
+
+    <!-- 6. ADMINISTRATION & MIGRATION ENGINE -->
+    <section id="mgmt">
+        <button class="btn btn-sync admin-only hidden" onclick="pushToCloud()">💾 PUSH ENROLLMENT SYSTEM TO CLOUD</button>
+        <div class="box admin-only hidden">
+            <h4>Campus Enrollment & Identity Shift</h4>
+            <input type="text" id="sName" placeholder="Full Legal Student Name">
+            <div style="text-align: right; margin-bottom: 20px;">
+                <button class="btn" onclick="generateAutoCreds()" style="background: #2d3436; color: #00ff00; padding: 14px 28px; font-size: 13.5px; border: 2.5px solid #00ff00;">⚡ AUTO-GENERATE IDENTITY</button>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:20px">
+                <input type="text" id="sUser" placeholder="Login Username" style="flex:1"><input type="text" id="sPass" placeholder="Security PIN" style="flex:1">
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:20px">
+                <input type="text" id="sClass" placeholder="Class Name (e.g. 10th-B)" style="flex:1"><input type="text" id="sSchool" placeholder="Institution" style="flex:1">
+            </div>
+            <label>Initial Batch Placement</label><select id="sBatchSel"></select>
+            <button class="btn btn-post" onclick="addStudent()">Complete Enrollment</button>
+            <hr style="margin:55px 0; border:0; border-top:4.5px solid #f1f3f5">
+            <h4>Batch Architecture Engine</h4>
+            <input type="text" id="bName" placeholder="Formal Batch Title">
+            <div style="display:flex; flex-wrap:wrap; gap:25px">
+                <div style="flex:1;"><label>Daily Start Time</label><input type="time" id="bStart"></div>
+                <div style="flex:1;"><label>Daily End Time</label><input type="time" id="bEnd"></div>
+            </div>
+            <button class="btn btn-post" onclick="addBatch()">Save Configuration</button>
+        </div>
+        <div id="mgmtGrid"></div>
+    </section>
+<!-- 7. PERSONAL DETAILS & PROFILE SECTION -->
+<section id="profile">
+    <div class="box">
+        <div id="profileUI">
+            <!-- This area will be filled by JavaScript -->
+        </div>
+    </div>
+</section>
+<!-- 8. STUDY NOTES REPOSITORY -->
+    <section id="notes">
+        <button class="btn btn-sync admin-only hidden" onclick="pushToCloud()">💾 PUSH NOTES TO CLOUD</button>
+        <div class="box admin-only hidden">
+           <h4>Upload Study Material</h4>
+    <div style="display:flex; gap:15px; flex-wrap:wrap;">
+        <div style="flex:1; min-width:200px;"><label>Topic Title</label><input type="text" id="noteTitle" placeholder="e.g. Algebra Part 1"></div>
+        <div style="flex:1; min-width:200px;"><label>Subject</label><input type="text" id="noteSub" placeholder="e.g. Mathematics"></div>
+    </div>
+    
+    <div class="target-toggle">
+        <button id="ntTargetBatch" class="active" onclick="setNtTarget('batch')">By Batch</button>
+        <button id="ntTargetClass" onclick="setNtTarget('class')">By Class</button>
+    </div>
+
+    <div id="ntBatchContainer"><label>Target Batch</label><select id="noteBatchSel"></select></div>
+    <div id="ntClassContainer" class="hidden"><label>Target Class</label><select id="noteClassSel"></select></div>
+
+    <label>Short Description</label>
+    <textarea id="noteDesc" placeholder="Briefly explain what these notes cover..." rows="2"></textarea>
+    
+    <!-- PDF UPLOAD OPTION -->
+    <label style="background:#fff3cd; padding:15px; border-radius:15px; border:1px solid #ffeeba; color:#856404; font-size:13px; margin-bottom:20px; display:block;">
+        <strong>📂 OPTION A: DIRECT PDF UPLOAD</strong><br>
+        If you already have a PDF file, select it here.
+       <input type="file" id="notesPdfFile" accept="application/pdf" style="margin-top:10px;">
+ </label>
+
+    <!-- SCANNER OPTION -->
+    <label><strong>📸 OPTION B: SCAN PAGES (IMAGE TO PDF)</strong></label>
+    <button type="button" class="reset-btn" onclick="clearSlots('notes')">Reset All Slots</button>
+    <div class="page-grid" id="notesGrid"></div>
+
+    <button class="btn btn-post" onclick="saveNote()" style="background:var(--accent-purple)">Broadcast Notes</button>
+ </div>
+       
+
+<!-- Keep your existing notesList below this -->
+     <div id="notesList"></div>
+    </section>
+
+    <!-- MASTER MODAL -->
+    <div id="editModal" class="modal">
+        <!-- We set the background to white and width to 100% for a clean receipt look -->
+        <div class="modal-content" style="background: white; width: 100%; min-height: 100vh; margin: 0; padding: 20px; position: relative; display: block;">
+            
+            <!-- This is the "Modify Record" title -->
+            <h3 id="modalTitle" style="color: var(--accent-purple); margin-bottom: 25px; font-weight: 800; text-align: center;">Modify Record</h3>
+            
+            <div id="modalInputs"></div>
+
+            <!-- This is the new FOOTER section that holds the buttons -->
+            <div id="modalFooter" style="display: flex; gap: 15px; margin-top: 30px; padding-bottom: 40px;">
+                <button id="modalSaveBtn" class="btn" style="flex: 1; background: #2ecc71; color: white; padding: 18px; border-radius: 20px;">Save Changes</button>
+                <button onclick="closeModal()" class="btn" style="flex: 1; background: #f1f3f5; color: #333; padding: 18px; border-radius: 20px;">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+
+        /* 
+           ==========================================================================
+           BRANDING PLACEHOLDERS
+           ==========================================================================
+        */
+        const LOGO_BASE64 = "https://lh3.googleusercontent.com/d/1GEheWe0Grio7H2-x2AkfVrveQbsFnVAK"; 
+        const STAMP_BASE64 = "https://lh3.googleusercontent.com/d/17YWDgi-YjprLLbMhF3zEr5KqzIQkZyaO";
+        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyekGSE5xAIjFc7WbsF3MYA0c4VLxGpvdqn2i9wGV46Krppex1DqXnHyMQeKW_her3Wiw/exec';
+        const FEE_APP_URL = 'https://script.google.com/macros/s/AKfycbwDRqn5NJZA-1YQKJgbTMsVHj-idt8zKih_-kIq2o9HF-A27T3c6nGAkH7RD79EWEbAkg/exec';
+        const ADMIN_PIN = 'Umar@1234';
+let db = { batches: [], attendanceLogs: {}, testLogs: [], fees: [], homework: [], notes: [], notices: [] };
+let currentNtcTarget = 'all';
+let currentNtTarget = 'batch';
+let activeNoteSubject = 'ALL';
+let activeNoteSearch = '';
+let activeTestSubject = 'ALL';
+let activeTestSearch = '';
+let activeHwSubject = 'ALL';
+let activeHwSearch = '';
+let activeFeeSearch = '';
+let activeAttSearch = '';
+let activeMgmtSearch = '';
+let activeReportSearch = '';
+let bridgedReceipts = [];
+let bridgedProfiles = [];
+let bridgedSettings = {};
+let lateContext = null;
+let isAdmin = false, isStudent = false, loggedOfficialName = "", currentHwTarget = 'batch';
+function setNtTarget(t) {
+    currentNtTarget = t;
+    document.getElementById('ntTargetBatch').classList.toggle('active', t === 'batch');
+    document.getElementById('ntTargetClass').classList.toggle('active', t === 'class');
+    document.getElementById('ntBatchContainer').classList.toggle('hidden', t !== 'batch');
+    document.getElementById('ntClassContainer').classList.toggle('hidden', t !== 'class');
+}
+let capturedPages = { test: new Array(10).fill(null), hw: new Array(10).fill(null), notes: new Array(10).fill(null) };
+function buildGrids() {
+   ['test', 'hw', 'notes'].forEach(type => {
+        const grid = document.getElementById(type + 'Grid');
+        if(!grid) return; grid.innerHTML = '';
+        for(let i=0; i<10; i++) {
+            const slot = document.createElement('div');
+            slot.className = 'page-slot' + (capturedPages[type][i] ? ' active' : '');
+            slot.onclick = () => openCameraSlot(type, i);
+            slot.innerHTML = capturedPages[type][i] ? `<img src="${capturedPages[type][i]}">` : `PG ${i+1}`;
+            grid.appendChild(slot);
+        }
+    });
+}
+
+function openCameraSlot(type, index) {
+    const input = document.createElement('input');
+    input.type = 'file'; input.accept = 'image/*';
+    input.onchange = (e) => {
+        const reader = new FileReader();
+        reader.onload = (re) => { capturedPages[type][index] = re.target.result; buildGrids(); };
+        reader.readAsDataURL(e.target.files[0]);
+    };
+    input.click();
+}
+
+function clearSlots(type) { capturedPages[type].fill(null); buildGrids(); }
+        function t12(t24) { if (!t24) return "TBD"; let [h, m] = t24.split(':'); let ampm = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; return `${h}:${m} ${ampm}`; }
+        function dInd(dStr) { if(!dStr) return "N/A"; return new Date(dStr).toLocaleDateString('en-IN', {day:'numeric', month:'short'}); }
+
+        /* 
+           ==========================================================================
+           1. ADVANCED MULTI-PAGE DOCUMENT SCANNER & PDF ENGINE
+           ==========================================================================
+        */
+        async function processSlotsToPdf(type) {
+    const images = capturedPages[type].filter(img => img !== null);
+    if (images.length === 0) return null;
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF('p', 'mm', 'a4');
+    const pW = doc.internal.pageSize.getWidth();
+    const pH = doc.internal.pageSize.getHeight();
+    for (let i = 0; i < images.length; i++) {
+        if (i > 0) doc.addPage();
+        const scannedImg = await applyScannerEffect(images[i]);
+        const imgProps = doc.getImageProperties(scannedImg);
+        const ratio = Math.min(pW / imgProps.width, pH / imgProps.height);
+        const w = imgProps.width * ratio;
+        const h = imgProps.height * ratio;
+        doc.addImage(scannedImg, 'JPEG', (pW - w) / 2, 5, w, h);
+    }
+    return doc.output('datauristring').split(',')[1];
+}
+
+        // CANVAS PROCESSOR FOR SCANNER EFFECT
+        function applyScannerEffect(dataUri) {
+            return new Promise(resolve => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    const ctx = canvas.getContext('2d');
+                    canvas.width = img.width;
+                    canvas.height = img.height;
+                    
+                    // Filter stack for "Document Scan" look
+                    ctx.filter = 'grayscale(1) contrast(1.5) brightness(1.1)';
+                    ctx.drawImage(img, 0, 0);
+                    
+                    resolve(canvas.toDataURL('image/jpeg', 0.8));
+                };
+                img.src = dataUri;
+            });
+        }
+
+        window.onload = () => { pullAllData(); document.querySelectorAll('input[type="date"]').forEach(e => e.value = new Date().toISOString().split('T')[0]); };
+
+        /* 
+           ==========================================================================
+           2. DUAL-DATABASE SYNC (PORTAL + FEE APP)
+           ==========================================================================
+        */
+        async function pullAllData() {
+    const statusEl = document.getElementById('status');
+    statusEl.innerText = "⏳ CONNECTING TO MASTER DRIVE...";
+    try {
+        const res = await fetch(SCRIPT_URL);
+        const cloudData = await res.json();
+        // Overwrite global db (No 'let' here)
+        db = {
+            batches: cloudData.batches || [],
+            attendanceLogs: cloudData.attendanceLogs || {},
+            testLogs: cloudData.testLogs || [],
+            fees: cloudData.fees || [],
+            homework: cloudData.homework || [],
+            notes: cloudData.notes || [],
+            notices: cloudData.notices || []
+        };
+        const res2 = await fetch(FEE_APP_URL);
+        const extData = await res2.json();
+        bridgedReceipts = extData.receipts || [];
+        bridgedProfiles = extData.studentProfiles || [];
+        bridgedSettings = extData.settings || {};
+        statusEl.innerText = "📡 MASTER PRO VIRTUAL CAMPUS ONLINE";
+        renderAll();
+    } catch(e) { 
+        statusEl.innerText = "📡 OFFLINE: " + (e && e.message ? e.message : e); 
+        renderAll();
+    }
+}
+
+async function pushToCloud() { 
+    if(!isAdmin) return; 
+    const statusEl = document.getElementById('status');
+    statusEl.innerHTML = "⏳ LOCKING DATA ON DRIVE...";
+    try {
+        const response = await fetch(SCRIPT_URL, { 
+            method: 'POST', 
+            body: JSON.stringify({ action: "updateDB", db: db }) 
+        }); 
+        const result = await response.json();
+        if(result.status === "success") {
+            statusEl.innerHTML = "✅ SYNC SUCCESSFUL";
+            statusEl.style.color = "#00ff00";
+        }
+    } catch(e) { 
+        statusEl.innerHTML = "❌ SYNC FAILED";
+    } 
+    setTimeout(() => { statusEl.innerHTML = "📡 MASTER PRO ONLINE"; }, 4000);
+}
+
+        async function pushToCloud() { if(!isAdmin) return; document.getElementById('status').innerText = "⏳ PUSHING TO CLOUD..."; try { await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify(db) }); alert("Sync Successful!"); } catch(e) { } document.getElementById('status').innerText = "📡 MASTER PRO ONLINE"; }
+
+        /* 
+           ==========================================================================
+           3. AUTHENTICATION & LOGOUT
+           ==========================================================================
+        */
+        function handleLogin() {
+            const rawUser = document.getElementById('userInput').value.trim();
+            const pInput = document.getElementById('passInput').value.trim();
+            if (pInput === ADMIN_PIN && (rawUser === "" || rawUser.toLowerCase() === "admin")) { isAdmin = true; finalizeUI("Administrator"); return; }
+            let found = null;
+            db.batches.forEach(b => { (b.students || []).forEach(s => { if (s.username === rawUser && s.password === pInput) found = s; }); });
+            if (found) { isStudent = true; loggedOfficialName = found.name; finalizeUI(found.name); } 
+            else { alert("Security Error: Identity Not Verified."); }
+        }
+
+        function handleLogin() {
+    const user = document.getElementById('userInput').value.trim();
+    const pass = document.getElementById('passInput').value.trim();
+    if (pass === ADMIN_PIN && (user === "" || user.toLowerCase() === "admin")) { 
+        isAdmin = true; finalizeUI("Administrator"); return; 
+    }
+    let found = null;
+    db.batches.forEach(b => { 
+        (b.students || []).forEach(s => { 
+            if (s.username === user && s.password === pass) found = s; 
+        }); 
+    });
+    if (found) { 
+        isStudent = true; loggedOfficialName = found.name; finalizeUI(found.name); 
+    } else { alert("Check Username/PIN"); }
+}
+
+        function parseFeeMonthToYearMonth(feeMonthStr) {
+            if (!feeMonthStr) return null;
+            const monthNamesShort = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+            function extractMonthAndYear(str) {
+                const parts = str.trim().split(/[\s,\-]+/);
+                const yearPart = parts.find(p => /^\d{4}$/.test(p));
+                const monthPart = parts.find(p => isNaN(parseInt(p)) && p.length >= 3 && !/^(to|st|nd|rd|th)$/i.test(p));
+                const monthIndex = monthPart ? monthNamesShort.indexOf(monthPart.slice(0, 3).toLowerCase()) : -1;
+                return { month: monthIndex, year: yearPart ? parseInt(yearPart, 10) : null };
+            }
+            const rangeParts = feeMonthStr.split(/\s+to\s+/i);
+            const startInfo = extractMonthAndYear(rangeParts[0]);
+            if (startInfo.month === -1) return null;
+            if (startInfo.year !== null) return { year: startInfo.year, month: startInfo.month };
+            if (rangeParts.length > 1) {
+                const endInfo = extractMonthAndYear(rangeParts[1]);
+                if (endInfo.year !== null) {
+                    const startYear = (startInfo.month > endInfo.month && endInfo.month !== -1) ? endInfo.year - 1 : endInfo.year;
+                    return { year: startYear, month: startInfo.month };
+                }
+            }
+            return null;
+        }
+
+        function getStudentLateFeeInfo(studentName) {
+            if (!studentName) return { isLate: false };
+            const payerLower = studentName.trim().toLowerCase();
+            const profile = bridgedProfiles.find(p => p.name && p.name.trim().toLowerCase() === payerLower);
+            const payerReceipts = bridgedReceipts
+                .filter(r => r.payer && r.payer.trim().toLowerCase() === payerLower)
+                .sort((a, b) => new Date(b.dateTime) - new Date(a.dateTime));
+
+            let dueDayRaw = profile ? (profile.dueDayOfMonth || profile.dueDay) : null;
+            if (!dueDayRaw) {
+                const latestWithDue = payerReceipts.find(r => r.recurringDueDay || r.feeDueDate);
+                if (latestWithDue) {
+                    if (latestWithDue.recurringDueDay) dueDayRaw = latestWithDue.recurringDueDay;
+                    else if (latestWithDue.feeDueDate) {
+                        const dObj = new Date(latestWithDue.feeDueDate + 'T00:00:00');
+                        if (!isNaN(dObj.getDate())) dueDayRaw = dObj.getDate();
+                    }
+                }
+            }
+            const dueDayOfMonth = parseInt(dueDayRaw, 10);
+            if (!dueDayOfMonth || isNaN(dueDayOfMonth)) return { isLate: false };
+
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const currMonthStart = new Date(today.getFullYear(), today.getMonth(), 1);
+            const prevMonthStart = new Date(today.getFullYear(), today.getMonth() - 1, 1);
+
+            let monthsToCheck = [currMonthStart];
+            if (payerReceipts.length > 0) {
+                let earliestReceiptMonth = currMonthStart;
+                payerReceipts.forEach(r => {
+                    let rMonthDate = null;
+                    const parsed = parseFeeMonthToYearMonth(r.feeMonth);
+                    if (parsed) rMonthDate = new Date(parsed.year, parsed.month, 1);
+                    else if (r.dateTime) {
+                        const dt = new Date(r.dateTime);
+                        if (!isNaN(dt.getTime())) rMonthDate = new Date(dt.getFullYear(), dt.getMonth(), 1);
+                    }
+                    if (rMonthDate && rMonthDate < earliestReceiptMonth) earliestReceiptMonth = rMonthDate;
+                });
+                if (earliestReceiptMonth < currMonthStart) {
+                    monthsToCheck = [prevMonthStart, currMonthStart];
+                }
+            }
+
+            const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+            const overdueMonths = [];
+
+            monthsToCheck.forEach(mDate => {
+                const y = mDate.getFullYear();
+                const m = mDate.getMonth();
+                const daysInMonth = new Date(y, m + 1, 0).getDate();
+                const dueDay = Math.min(dueDayOfMonth, daysInMonth);
+                const monthDueDate = new Date(y, m, dueDay);
+                monthDueDate.setHours(0, 0, 0, 0);
+                const periodLabel = `${monthNames[m]} ${y}`;
+
+                const paidForThisMonth = payerReceipts.some(r => {
+                    if (r.method === 'Online' && r.onlineStatus === 'pending') return false;
+                    if (r.feeMonth && r.feeMonth.trim()) {
+                        const parsed = parseFeeMonthToYearMonth(r.feeMonth);
+                        if (parsed) return parsed.year === y && parsed.month === m;
+                        if (r.feeMonth.trim().toLowerCase() === periodLabel.toLowerCase()) return true;
+                    } else if (r.feeDueDate) {
+                        const rd = new Date(r.feeDueDate + 'T00:00:00');
+                        return !isNaN(rd.getTime()) && rd.getFullYear() === y && rd.getMonth() === m;
+                    }
+                    return false;
+                });
+
+                if (today > monthDueDate && !paidForThisMonth) {
+                    const daysOverdue = Math.floor((today - monthDueDate) / (1000 * 60 * 60 * 24));
+                    overdueMonths.push({
+                        periodLabel: periodLabel,
+                        dueDateStr: `${String(dueDay).padStart(2, '0')}-${monthNames[m]}-${y}`,
+                        daysOverdue: daysOverdue
+                    });
+                }
+            });
+
+            if (overdueMonths.length === 0) return { isLate: false };
+
+            const oldest = overdueMonths[0];
+            return {
+                isLate: true,
+                daysOverdue: oldest.daysOverdue,
+                dueDateStr: oldest.dueDateStr,
+                periods: overdueMonths.map(x => x.periodLabel).join(' & '),
+                totalMonths: overdueMonths.length
+            };
+        }
+
+        function buildLateFeeBannerHtml(studentName, clickableToFees) {
+            const info = getStudentLateFeeInfo(studentName);
+            if (!info.isLate) return '';
+            const dayTxt = `${info.daysOverdue} day${info.daysOverdue === 1 ? '' : 's'} late`;
+            const clickAttr = clickableToFees ? `onclick="showTab('fees')"` : '';
+            return `
+            <div class="late-fee-blink-banner" ${clickAttr}>
+                <div class="late-fee-blink-icon">🚨</div>
+                <div class="late-fee-blink-body">
+                    <div class="late-fee-blink-title">Fee Overdue Alert!</div>
+                    <div class="late-fee-blink-text">Tuition fee for <b>${info.periods}</b> was due on <b>${info.dueDateStr}</b> (${dayTxt}). Please clear dues soon.</div>
+                </div>
+                <span class="late-fee-blink-pill">${dayTxt.toUpperCase()}</span>
+            </div>`;
+        }
+
+        function updateLateFeeNavIndicator() {
+            const feeBtn = document.getElementById('n-fee');
+            if (!feeBtn) return;
+            const existingDot = feeBtn.querySelector('.late-tab-dot');
+            if (existingDot) existingDot.remove();
+            if (isStudent && loggedOfficialName) {
+                const info = getStudentLateFeeInfo(loggedOfficialName);
+                if (info.isLate) {
+                    feeBtn.insertAdjacentHTML('beforeend', '<span class="late-tab-dot" title="Fee Overdue"></span>');
+                }
+            }
+        }
+
+function setLoginRoleMode(mode) {
+    document.getElementById('roleStudentBtn').classList.toggle('active', mode === 'student');
+    document.getElementById('roleAdminBtn').classList.toggle('active', mode === 'admin');
+    const uInp = document.getElementById('userInput');
+    const pInp = document.getElementById('passInput');
+    if (mode === 'admin') {
+        uInp.value = 'admin';
+        uInp.placeholder = 'Admin Username (or leave blank)';
+        pInp.placeholder = 'Enter Admin PIN';
+        pInp.focus();
+    } else {
+        if (uInp.value.toLowerCase() === 'admin') uInp.value = '';
+        uInp.placeholder = 'Student Username';
+        pInp.placeholder = 'Student PIN';
+        uInp.focus();
+    }
+}
+
+function renderHomeDash() {
+    const container = document.getElementById('homeDashContent');
+    if (!container) return;
+
+    const todayObj = new Date();
+    const todayStr = todayObj.toISOString().split('T')[0];
+    const datePretty = todayObj.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+
+    if (isAdmin) {
+        let totalStudents = 0;
+        let presentToday = 0;
+        db.batches.forEach(b => {
+            (b.students || []).forEach(s => {
+                totalStudents++;
+                const log = db.attendanceLogs[todayStr] ? db.attendanceLogs[todayStr][s.name] : null;
+                if (log && (log.status === 'P' || log.status === 'L')) presentToday++;
+            });
+        });
+        const pendingProfiles = [];
+        db.batches.forEach(b => (b.students || []).forEach(s => { if (s.profile && s.profile.photo && !s.profileApproved) pendingProfiles.push(s.name); }));
+
+        container.innerHTML = `
+            <div class="dash-welcome-card">
+                <div class="dash-avatar">🛡️</div>
+                <div class="dash-welcome-meta">
+                    <h3>Welcome, Administrator</h3>
+                    <p>📅 ${datePretty}</p>
+                    <span class="dash-id-pill">MASTER CONTROL ONLINE</span>
+                </div>
+            </div>
+
+            <div class="dash-kpi-grid">
+                <div class="dash-kpi-card kpi-green" onclick="showTab('marking')">
+                    <div class="dash-kpi-lbl">Today's Presence</div>
+                    <div class="dash-kpi-val">${presentToday} / ${totalStudents}</div>
+                    <div class="dash-kpi-sub">Tap to mark attendance</div>
+                </div>
+                <div class="dash-kpi-card kpi-blue" onclick="showTab('mgmt')">
+                    <div class="dash-kpi-lbl">Active Batches</div>
+                    <div class="dash-kpi-val">${db.batches.length}</div>
+                    <div class="dash-kpi-sub">${totalStudents} enrolled students</div>
+                </div>
+                <div class="dash-kpi-card kpi-pink" onclick="showTab('tests')">
+                    <div class="dash-kpi-lbl">Evaluations & HW</div>
+                    <div class="dash-kpi-val">${(db.testLogs || []).length} / ${(db.homework || []).length}</div>
+                    <div class="dash-kpi-sub">Tests / Active Homework</div>
+                </div>
+                <div class="dash-kpi-card kpi-amber" onclick="showTab('profile')">
+                    <div class="dash-kpi-lbl">Pending Profiles</div>
+                    <div class="dash-kpi-val">${pendingProfiles.length}</div>
+                    <div class="dash-kpi-sub">Tap to review & approve</div>
+                </div>
+            </div>
+
+            <div class="dash-section-title">⚡ Quick Actions</div>
+            <div class="dash-shortcuts-grid">
+                <div class="dash-shortcut-tile" onclick="showTab('marking')"><span class="sc-ico">✅</span><span class="sc-txt">Attendance</span></div>
+                <div class="dash-shortcut-tile" onclick="showTab('tests')"><span class="sc-ico">📝</span><span class="sc-txt">Add Test</span></div>
+                <div class="dash-shortcut-tile" onclick="showTab('hw')"><span class="sc-ico">📢</span><span class="sc-txt">Homework</span></div>
+                <div class="dash-shortcut-tile" onclick="showTab('notes')"><span class="sc-ico">📚</span><span class="sc-txt">Study Notes</span></div>
+                <div class="dash-shortcut-tile" onclick="showTab('fees')"><span class="sc-ico">💳</span><span class="sc-txt">Fee Ledger</span></div>
+                <div class="dash-shortcut-tile" onclick="showTab('reports')"><span class="sc-ico">📈</span><span class="sc-txt">Reports</span></div>
+            </div>
+        `;
+        return;
+    }
+
+    // --- STUDENT DASHBOARD ---
+    const student = findStudentObject(loggedOfficialName);
+    let myBatchName = 'N/A', myBatchTime = '', myBatchId = '';
+    db.batches.forEach(b => {
+        const f = (b.students || []).find(s => s.name === loggedOfficialName);
+        if (f) {
+            myBatchName = b.name || 'N/A';
+            myBatchId = (b.id || '').toString().toLowerCase();
+            myBatchTime = `${t12(b.start)} - ${t12(b.end)}`;
+        }
+    });
+
+    const bridgedProf = bridgedProfiles.find(p => p.name && p.name.trim().toLowerCase() === loggedOfficialName.trim().toLowerCase());
+    const spId = (bridgedProf && bridgedProf.studentCode) ? bridgedProf.studentCode : '';
+    const photoUrl = (student && student.profile && student.profile.photo)
+        ? student.profile.photo
+        : (bridgedProf && bridgedProf.photo ? bridgedProf.photo : '');
+
+    // Attendance %
+    let pCnt = (student && student.hPresent) ? student.hPresent : 0;
+    let tCnt = (student && student.hTotalDays) ? student.hTotalDays : 0;
+    Object.keys(db.attendanceLogs).forEach(d => {
+        const entry = db.attendanceLogs[d][loggedOfficialName];
+        if (entry) { tCnt++; if (entry.status === 'P' || entry.status === 'L') pCnt++; }
+    });
+    const attPct = tCnt > 0 ? ((pCnt / tCnt) * 100).toFixed(1) + '%' : '0%';
+
+    // Academic %
+    let totalOb = 0, totalMax = 0;
+    const myTests = (db.testLogs || []).filter(t => t.name === loggedOfficialName);
+    myTests.forEach(t => { totalOb += parseFloat(t.ob || 0); totalMax += parseFloat(t.tot || 0); });
+    const acadPct = totalMax > 0 ? ((totalOb / totalMax) * 100).toFixed(1) + '%' : 'N/A';
+
+    // Current Month Fee Status
+    const curMonthIdx = todayObj.getMonth();
+    const curYear = todayObj.getFullYear();
+    const monthNamesShort = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+    const curMonShort = monthNamesShort[curMonthIdx];
+    const myReceipts = bridgedReceipts.filter(r => r.payer && r.payer.trim().toLowerCase() === loggedOfficialName.trim().toLowerCase());
+    const paidThisMonth = myReceipts.some(r => {
+        if (r.method === 'Online' && r.onlineStatus === 'pending') return false;
+        const fm = (r.feeMonth || '').toLowerCase();
+        if (fm.includes(curMonShort) && fm.includes(String(curYear))) return true;
+        if (r.feeDueDate) {
+            const fd = new Date(r.feeDueDate + 'T00:00:00');
+            if (fd.getMonth() === curMonthIdx && fd.getFullYear() === curYear) return true;
+        }
+        const dt = new Date(r.dateTime);
+        return dt.getMonth() === curMonthIdx && dt.getFullYear() === curYear;
+    });
+
+    // Active Homework Count
+    const logLower = loggedOfficialName.trim().toLowerCase();
+    const clsLower = (student && student.className) ? student.className.trim().toLowerCase() : '';
+    const myHw = (db.homework || []).filter(hw => {
+        const tid = (hw.targetId || '').toString().trim().toLowerCase();
+        return (hw.targetType === 'student' && tid === logLower) ||
+               (hw.targetType === 'batch' && (tid === myBatchId || tid === myBatchName.toLowerCase())) ||
+               (hw.targetType === 'class' && tid === clsLower);
+    });
+
+    const avatarHtml = photoUrl
+        ? `<img src="${photoUrl}" class="dash-avatar">`
+        : `<div class="dash-avatar">🎓</div>`;
+
+    let feedHtml = '';
+    if (myHw.length > 0) {
+        const latestHw = myHw[myHw.length - 1];
+        feedHtml += `<div class="dash-feed-item">📌 <b>Latest Homework:</b> ${latestHw.task} <small style="color:#888;">(Due: ${latestHw.due || 'N/A'})</small></div>`;
+    }
+    if (myTests.length > 0) {
+        const latestTest = myTests[myTests.length - 1];
+        feedHtml += `<div class="dash-feed-item">📝 <b>Last Test:</b> ${latestTest.sub} — <b>${latestTest.ob}/${latestTest.tot} (${latestTest.pct}%)</b></div>`;
+    }
+    if (!feedHtml) {
+        feedHtml = `<div class="dash-feed-item" style="color:#888;">No recent updates yet. Stay focused!</div>`;
+    }
+
+    const lateBannerHtml = buildLateFeeBannerHtml(loggedOfficialName, true);
+    updateLateFeeNavIndicator();
+
+    container.innerHTML = `
+        ${lateBannerHtml}
+        <div class="dash-welcome-card">
+            ${avatarHtml}
+            <div class="dash-welcome-meta">
+                <h3>Hi, ${loggedOfficialName}</h3>
+                <p>${student && student.className ? 'Class ' + student.className + ' • ' : ''}${myBatchName}${myBatchTime ? ' (' + myBatchTime + ')' : ''}</p>
+                <span class="dash-id-pill">${spId ? 'ID: ' + spId + ' • ' : ''}${datePretty}</span>
+            </div>
+        </div>
+
+        <div class="dash-kpi-grid">
+            <div class="dash-kpi-card kpi-green" onclick="showTab('marking')">
+                <div class="dash-kpi-lbl">Attendance</div>
+                <div class="dash-kpi-val">${attPct}</div>
+                <div class="dash-kpi-sub">${pCnt} / ${tCnt} days present</div>
+            </div>
+            <div class="dash-kpi-card kpi-blue" onclick="showTab('tests')">
+                <div class="dash-kpi-lbl">Test Score</div>
+                <div class="dash-kpi-val">${acadPct}</div>
+                <div class="dash-kpi-sub">${myTests.length} test(s) recorded</div>
+            </div>
+            <div class="dash-kpi-card kpi-pink" onclick="showTab('fees')">
+                <div class="dash-kpi-lbl">This Month Fee</div>
+                <div class="dash-kpi-val" style="font-size:18px; ${(!paidThisMonth && lateBannerHtml) ? 'color:#d50000;' : ''}">${paidThisMonth ? '✅ Paid' : (lateBannerHtml ? '🚨 Overdue' : '⏳ Pending')}</div>
+                <div class="dash-kpi-sub">Tap to view receipts</div>
+            </div>
+            <div class="dash-kpi-card kpi-amber" onclick="showTab('hw')">
+                <div class="dash-kpi-lbl">Homework</div>
+                <div class="dash-kpi-val">${myHw.length}</div>
+                <div class="dash-kpi-sub">Active assignments</div>
+            </div>
+        </div>
+
+        <div class="dash-section-title">⚡ Quick Menu</div>
+        <div class="dash-shortcuts-grid">
+            <div class="dash-shortcut-tile" onclick="showTab('notes')"><span class="sc-ico">📚</span><span class="sc-txt">Study Notes</span></div>
+            <div class="dash-shortcut-tile" onclick="showTab('hw')"><span class="sc-ico">📝</span><span class="sc-txt">Homework</span></div>
+            <div class="dash-shortcut-tile" onclick="showTab('fees')"><span class="sc-ico">🧾</span><span class="sc-txt">Fee Receipts</span></div>
+            <div class="dash-shortcut-tile" onclick="showTab('reports')"><span class="sc-ico">📊</span><span class="sc-txt">Report Card</span></div>
+            <div class="dash-shortcut-tile" onclick="showTab('marking')"><span class="sc-ico">📅</span><span class="sc-txt">Attendance</span></div>
+            <div class="dash-shortcut-tile" onclick="showTab('profile')"><span class="sc-ico">👤</span><span class="sc-txt">My Profile</span></div>
+        </div>
+
+        <div class="dash-section-title">🔔 Recent Activity</div>
+        <div class="dash-feed-card">${feedHtml}</div>
+    `;
+}
+function finalizeUI(name) {
+    document.getElementById('loginArea').classList.add('hidden');
+    document.getElementById('mainNav').classList.remove('hidden');
+    
+    // 1. Get profile photo
+    let photoHtml = "";
+    try {
+        const s = findStudentObject(name);
+        if (s && s.profile && s.profile.photo) {
+            // Adds large photo + Click trigger for preview
+            photoHtml = `<img src="${s.profile.photo}" class="admin-avatar-small" 
+                         onclick="showBigPhoto('${s.profile.photo}', '${name}')"> `;
+        } else {
+            // Placeholder if no photo
+            photoHtml = `<div class="admin-avatar-small" style="display:flex; align-items:center; justify-content:center; background:#222; font-size:35px;">👤</div>`;
+        }
+    } catch(e) { console.log("Photo error"); }
+
+    // 2. Put photo and name on the black strip
+    document.getElementById('status').innerHTML = photoHtml + `<span>📡 AUTHENTICATED: <br> ${name.toUpperCase()}</span>`;
+
+    if (isAdmin) {
+        document.querySelectorAll('.admin-only').forEach(el => el.classList.remove('hidden'));
+        if(typeof runSystemMaintenance === "function") runSystemMaintenance();
+    }
+
+    renderAll(); 
+    showTab('homeDash'); 
+}
+
+        /* 
+           ==========================================================================
+           4. ATTENDANCE & LATE CLOCK ENGINE
+           ==========================================================================
+        */
+        function mark(n, d) {
+            if(!isAdmin) return;
+            if(!db.attendanceLogs[d]) db.attendanceLogs[d] = {};
+            const entry = db.attendanceLogs[d][n];
+            const cur = entry ? entry.status : null;
+            let next = ''; 
+            if(!cur) next = 'P'; else if(cur === 'P') next = 'A'; else if(cur === 'A') { lateContext = { name: n, date: d }; document.getElementById('lateTimeTrigger').showPicker(); return; } else next = '';
+            db.attendanceLogs[d][n] = next ? { status: next } : null;
+            renderAttendance();
+        }
+
+        function applyLateTime() {
+            const time = document.getElementById('lateTimeTrigger').value;
+            if(time && lateContext) {
+                let [h, m] = time.split(':'); let ampm = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12;
+                db.attendanceLogs[lateContext.date][lateContext.name] = { status: 'L', time: `${h}:${m} ${ampm}` };
+                renderAttendance();
+            }
+        }
+
+       function renderAttendanceListOnly() {
+    const area = document.getElementById('attendanceListArea');
+    if (!area) return;
+    const q = activeAttSearch.trim().toLowerCase();
+
+    if (isAdmin) {
+        const d = document.getElementById('datePicker').value || new Date().toISOString().split('T')[0];
+        let html = '';
+        db.batches.forEach((b, bi) => {
+            const batchMatch = !q || (b.name || '').toLowerCase().includes(q);
+            const matchedStudents = (b.students || []).filter(s => batchMatch || (s.name || '').toLowerCase().includes(q));
+            if (matchedStudents.length === 0) return;
+
+            let rows = '';
+            matchedStudents.forEach(s => {
+                const entry = db.attendanceLogs[d] ? db.attendanceLogs[d][s.name] : null;
+                const st = entry ? entry.status : '-';
+                const t = entry && entry.time ? `<span class="late-arrival-stamp">${entry.time}</span>` : '';
+                rows += `<div class="row"><div class="s-name-block"><span class="s-name">${s.name}</span>${t}</div><div class="badge-bold ${st==='P'?'p-bold':st==='A'?'a-bold':st==='L'?'l-bold':''}" onclick="mark('${s.name}','${d}')">${st}</div></div>`;
+            });
+            html += `<div class="card"><div class="card-header batch-${bi%4}"><span>${b.name}</span><small style="opacity:0.85">${t12(b.start)} - ${t12(b.end)}</small></div>${rows}</div>`;
+        });
+        area.innerHTML = html || `<div class="card" style="padding:30px; text-align:center; color:#888;">No matching students or batches found.</div>`;
+    } else {
+        let rowsHtml = '';
+        const statusWord = { P: 'present', A: 'absent', L: 'late' };
+        Object.keys(db.attendanceLogs).sort().reverse().forEach(date => {
+            const entry = db.attendanceLogs[date][loggedOfficialName];
+            if (entry) {
+                const st = entry.status;
+                const tTxt = entry.time ? ` @ ${entry.time}` : '';
+                const matchQ = !q || date.toLowerCase().includes(q) || st.toLowerCase() === q || (statusWord[st] || '').includes(q);
+                if (!matchQ) return;
+                rowsHtml += `<div class="row">
+                        <div class="s-name-block">
+                            <span class="s-name">📅 ${date}</span>
+                            <span class="s-meta">${statusWord[st] ? statusWord[st].toUpperCase() : st}${tTxt}</span>
+                        </div>
+                        <div class="badge-bold ${st==='P'?'p-bold':st==='A'?'a-bold':'l-bold'}">${st}</div>
+                      </div>`;
+            }
+        });
+        if (!rowsHtml) {
+            area.innerHTML = `<div class="card" style="padding:30px; text-align:center; color:#888;">No attendance records match your search.</div>`;
+        } else {
+            area.innerHTML = `<div class="card"><div class="card-header" style="background:linear-gradient(135deg,#0f766e,#10b981) !important">📅 Attendance History</div>${rowsHtml}</div>`;
+        }
+    }
+}
+
+function renderAttendance() {
+    const container = document.getElementById('attendanceGrid');
+    if (!container) return;
+
+    let topHtml = '';
+    if (!isAdmin) {
+        const student = findStudentObject(loggedOfficialName);
+        let pCnt = (student && student.hPresent) ? student.hPresent : 0;
+        let tCnt = (student && student.hTotalDays) ? student.hTotalDays : 0;
+        Object.keys(db.attendanceLogs).forEach(date => {
+            const entry = db.attendanceLogs[date][loggedOfficialName];
+            if (entry) {
+                tCnt++;
+                if (entry.status === 'P' || entry.status === 'L') pCnt++;
+            }
+        });
+        const pct = tCnt > 0 ? ((pCnt / tCnt) * 100).toFixed(1) : 0;
+        topHtml = `
+            <div class="tab-hero-card hero-green">
+                <div class="tab-hero-lbl">Annual Attendance Mastery</div>
+                <div class="tab-hero-val">${pct}%</div>
+                <div class="tab-hero-sub">Total Present: ${pCnt} Days • Total Working: ${tCnt}</div>
+            </div>`;
+    }
+
+    const placeholder = isAdmin ? '🔍 Search student or batch name...' : '🔍 Search by date (e.g. 2026-12) or status (P, A, L)...';
+    container.innerHTML = `
+        ${topHtml}
+        <div class="lib-toolbar" style="margin-top:0;">
+            <input type="text" id="attLibSearch" class="lib-search" style="margin-bottom:0 !important;"
+                   placeholder="${placeholder}"
+                   value="${activeAttSearch.replace(/"/g, '&quot;')}"
+                   oninput="activeAttSearch = this.value; renderAttendanceListOnly();">
+        </div>
+        <div id="attendanceListArea"></div>`;
+    renderAttendanceListOnly();
+}
+
+        /* 
+           ==========================================================================
+           5. TEST RESULTS & CRUD (MULTI-PAGE SCANNER INTEGRATED)
+           ==========================================================================
+        */
+        async function saveTest() { 
+            if(!isAdmin) return; 
+            document.getElementById('status').innerText = "⏳ COMPILING MULTI-PAGE SCAN...";
+            const base64Data = await getFinalFile('test');
+let fid = null;
+            if (base64Data) {
+                const res = await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify({ action: 'upload', filename: `Test_${Date.now()}.pdf`, mimeType: 'application/pdf', base64: base64Data }) });
+                const data = await res.json(); fid = data.fileId;
+            }
+            db.testLogs.push({ date: document.getElementById('testDate').value, name: document.getElementById('testStudentSel').value, sub: document.getElementById('testSub').value, ob: parseFloat(document.getElementById('mObtained').value), tot: parseFloat(document.getElementById('mTotal').value), pct: Math.round((parseFloat(document.getElementById('mObtained').value)/parseFloat(document.getElementById('mTotal').value))*100), fileId: fid }); 
+            document.getElementById('status').innerText = "📡 MASTER PRO ONLINE"; renderTests(); 
+        }
+async function getFinalFile(type) {
+    const fileInput = document.getElementById(type + 'PdfFile');
+    // 1. Check if a Direct PDF file was selected
+    if (fileInput && fileInput.files[0]) {
+        return new Promise(resolve => {
+            const reader = new FileReader();
+            reader.onload = (e) => resolve(e.target.result.split(',')[1]);
+            reader.readAsDataURL(fileInput.files[0]);
+        });
+    }
+    // 2. If no file selected, use the Scanner Slots
+    return await processSlotsToPdf(type);
+}
+        
+        function setTestSubjectFilter(sub) {
+    activeTestSubject = sub;
+    renderTestsCabinets();
+    document.querySelectorAll('#testsToolbar .lib-pill').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-sub') === sub);
+    });
+}
+
+function toggleTestCabinet(id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.toggle('collapsed');
+}
+
+function getVisibleTestsForUser() {
+    const target = isStudent ? loggedOfficialName : (document.getElementById('testStudentSel') ? document.getElementById('testStudentSel').value : '');
+    return (db.testLogs || []).filter(t => t.name === target);
+}
+
+function renderTestsCabinets() {
+    const area = document.getElementById('testsCabinetArea');
+    if (!area) return;
+
+    const entries = getVisibleTestsForUser();
+    const q = activeTestSearch.trim().toLowerCase();
+
+    const filtered = entries.filter(t => {
+        const sub = (t.sub || 'General').trim();
+        const matchSub = (activeTestSubject === 'ALL' || sub === activeTestSubject);
+        const matchSearch = !q ||
+            sub.toLowerCase().includes(q) ||
+            (t.date || '').toLowerCase().includes(q) ||
+            String(t.ob).includes(q) ||
+            String(t.tot).includes(q) ||
+            String(t.pct).includes(q);
+        return matchSub && matchSearch;
+    });
+
+    if (filtered.length === 0) {
+        area.innerHTML = `<div class="card" style="padding:30px; text-align:center; color:#888;">No test results match your search.</div>`;
+        return;
+    }
+
+    const grouped = {};
+    filtered.slice().reverse().forEach(t => {
+        const sub = (t.sub || 'General').trim();
+        if (!grouped[sub]) grouped[sub] = [];
+        grouped[sub].push(t);
+    });
+
+    let cabHtml = '';
+    Object.keys(grouped).sort().forEach((sub, idx) => {
+        const items = grouped[sub];
+        const cabId = `testCab_${idx}`;
+        let subOb = 0, subMax = 0;
+        items.forEach(x => { subOb += parseFloat(x.ob || 0); subMax += parseFloat(x.tot || 0); });
+        const subAvg = subMax > 0 ? ((subOb / subMax) * 100).toFixed(1) : 0;
+
+        let rowsHtml = '';
+        items.forEach(t => {
+            const realIdx = db.testLogs.indexOf(t);
+            const pctNum = parseFloat(t.pct || 0);
+            const pillCls = pctNum >= 80 ? 'score-high' : (pctNum >= 50 ? 'score-mid' : 'score-low');
+            rowsHtml += `
+            <div class="lib-note-row">
+                <div style="flex:1;">
+                    <div class="lib-note-title">📝 ${t.sub || 'Test'} <span class="score-pill ${pillCls}">${t.pct}%</span></div>
+                    <div class="lib-note-desc">Marks Scored: <b>${t.ob} / ${t.tot}</b></div>
+                    <div class="lib-note-meta">📅 ${t.date || 'N/A'}</div>
+                </div>
+                <div class="pdf-group">
+                    ${t.fileId ? `<a class="btn-preview" target="_blank" href="https://drive.google.com/file/d/${t.fileId}/preview">👁️ VIEW</a>` : ''}
+                    ${isAdmin ? `<button class="btn-action" onclick="openEdit('test', ${realIdx})">✏️</button><button class="btn-action" onclick="deleteItem('test', ${realIdx})">❌</button>` : ''}
+                </div>
+            </div>`;
+        });
+
+        cabHtml += `
+        <div class="lib-cabinet">
+            <div class="lib-cabinet-head" onclick="toggleTestCabinet('${cabId}')">
+                <span>📂 ${sub}</span>
+                <span class="lib-count-badge">${items.length} Test${items.length > 1 ? 's' : ''} • Avg ${subAvg}% ▾</span>
+            </div>
+            <div class="lib-cabinet-body" id="${cabId}">
+                ${rowsHtml}
+            </div>
+        </div>`;
+    });
+
+    area.innerHTML = cabHtml;
+}
+
+function renderTests() {
+    const container = document.getElementById('testHistory');
+    if (!container) return;
+
+    const entries = getVisibleTestsForUser();
+    let totalOb = 0, totalMax = 0;
+    entries.forEach(t => {
+        totalOb += parseFloat(t.ob || 0);
+        totalMax += parseFloat(t.tot || 0);
+    });
+    const academicPct = totalMax > 0 ? ((totalOb / totalMax) * 100).toFixed(1) : 0;
+
+    const summaryCard = `
+        <div class="tab-hero-card hero-dark">
+            <div class="tab-hero-lbl" style="color:#fee440;">🏆 Academic Mastery</div>
+            <div class="tab-hero-val">${academicPct}%</div>
+            <div class="tab-hero-sub">Total Marks: ${totalOb} / ${totalMax} • ${entries.length} Test${entries.length === 1 ? '' : 's'}</div>
+        </div>`;
+
+    if (entries.length === 0) {
+        container.innerHTML = summaryCard + `<div class="card" style="padding:35px; text-align:center; color:#888;">No test results recorded yet.</div>`;
+        return;
+    }
+
+    const subjectsSet = new Set();
+    entries.forEach(t => subjectsSet.add((t.sub || 'General').trim()));
+    const subjects = Array.from(subjectsSet).sort();
+
+    if (activeTestSubject !== 'ALL' && !subjects.includes(activeTestSubject)) {
+        activeTestSubject = 'ALL';
+    }
+
+    let pillsHtml = `<button class="lib-pill ${activeTestSubject === 'ALL' ? 'active' : ''}" data-sub="ALL" onclick="setTestSubjectFilter('ALL')">All (${entries.length})</button>`;
+    subjects.forEach(sub => {
+        const count = entries.filter(t => (t.sub || 'General').trim() === sub).length;
+        const safeSubAttr = sub.replace(/"/g, '&quot;');
+        const safeSubJs = sub.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        pillsHtml += `<button class="lib-pill ${activeTestSubject === sub ? 'active' : ''}" data-sub="${safeSubAttr}" onclick="setTestSubjectFilter('${safeSubJs}')">${sub} (${count})</button>`;
+    });
+
+    container.innerHTML = `
+        ${summaryCard}
+        <h3 style="color:#1b0a3c; font-weight:900; margin:6px 0 8px;">🗄️ SUBJECT-WISE TEST CABINET</h3>
+        <div class="lib-toolbar" id="testsToolbar">
+            <input type="text" id="testLibSearch" class="lib-search" placeholder="🔍 Search tests by subject, date, or marks..."
+                   value="${activeTestSearch.replace(/"/g, '&quot;')}"
+                   oninput="activeTestSearch = this.value; renderTestsCabinets();">
+            <div class="lib-pills">${pillsHtml}</div>
+        </div>
+        <div id="testsCabinetArea"></div>`;
+
+    renderTestsCabinets();
+}
+
+        /* 
+           ==========================================================================
+           6. HOMEWORK ENGINE (MULTI-PAGE SCANNER INTEGRATED)
+           ==========================================================================
+        */
+        function setHwTarget(t) { 
+            currentHwTarget = t; ['hwTargetBatch','hwTargetIndiv','hwTargetClass'].forEach(id => document.getElementById(id).classList.toggle('active', id === 'hwTarget'+t.charAt(0).toUpperCase()+t.slice(1)));
+            document.getElementById('hwBatchContainer').className = (t === 'batch' ? '' : 'hidden'); 
+            document.getElementById('hwIndivContainer').className = (t === 'student' ? '' : 'hidden'); 
+            document.getElementById('hwClassContainer').className = (t === 'class' ? '' : 'hidden'); 
+        }
+
+        async function saveHw() { 
+            if(!isAdmin) return; 
+            document.getElementById('status').innerText = "⏳ COMPILING MULTI-PAGE SCAN...";
+           const base64Data = await getFinalFile('hw');
+ let fid = null;
+            if (base64Data) {
+                const res = await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify({ action: 'upload', filename: `HW_${Date.now()}.pdf`, mimeType: 'application/pdf', base64: base64Data })});
+                const data = await res.json(); fid = data.fileId;
+            }
+            let tar = (currentHwTarget === 'batch') ? document.getElementById('hwBatchSel').value : (currentHwTarget === 'class') ? document.getElementById('hwClassSel').value : document.getElementById('hwStudentSelIndiv').value;
+            const hwSubVal = document.getElementById('hwSub') ? document.getElementById('hwSub').value.trim() : '';
+            db.homework.push({ id: Date.now(), subject: hwSubVal || 'General', targetType: currentHwTarget, targetId: tar, task: document.getElementById('hwTask').value, date: document.getElementById('hwDate').value, due: document.getElementById('hwDue').value, fileId: fid }); 
+            document.getElementById('status').innerText = "📡 MASTER PRO ONLINE"; renderHomework(); 
+        }
+
+async function saveNote() {
+    if(!isAdmin) return;
+    document.getElementById('status').innerText = "⏳ UPLOADING FILE...";
+    
+  const base64Data = await getFinalFile('notes');
+ let fid = null;
+    if (base64Data) {
+        const res = await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify({ action: 'upload', filename: `Note_${Date.now()}.pdf`, mimeType: 'application/pdf', base64: base64Data })});
+        const data = await res.json();
+        fid = data.fileId;
+    }
+    
+    let tar = (currentNtTarget === 'batch') ? document.getElementById('noteBatchSel').value : document.getElementById('noteClassSel').value;
+
+    if(!db.notes) db.notes = [];
+    db.notes.push({
+        id: Date.now(),
+        title: document.getElementById('noteTitle').value,
+        subject: document.getElementById('noteSub').value,
+        targetType: currentNtTarget,
+        targetId: tar,
+        desc: document.getElementById('noteDesc').value,
+        date: new Date().toISOString().split('T')[0],
+        fileId: fid
+    });
+    
+    document.getElementById('status').innerText = "📡 MASTER PRO ONLINE";
+    renderNotes();
+}
+
+function setNoteSubjectFilter(sub) {
+    activeNoteSubject = sub;
+    renderNotesCabinets();
+    document.querySelectorAll('.lib-pill').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-sub') === sub);
+    });
+}
+
+function toggleNoteCabinet(id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.toggle('collapsed');
+}
+
+function getVisibleNotesForUser() {
+    if (!db.notes) db.notes = [];
+    if (isAdmin) return db.notes;
+
+    let studentClassRaw = "";
+    let studentBatchId = "";
+    let studentBatchName = "";
+    const logN = loggedOfficialName.trim().toLowerCase();
+
+    db.batches.forEach(b => {
+        const f = (b.students || []).find(s => s.name.trim().toLowerCase() === logN);
+        if (f) {
+            studentClassRaw = (f.className || "").trim().toLowerCase();
+            studentBatchId = (b.id || "").toString().trim().toLowerCase();
+            studentBatchName = (b.name || "").trim().toLowerCase();
+        }
+    });
+
+    return db.notes.filter(note => {
+        const tid = (note.targetId || "").toString().trim().toLowerCase();
+        if (note.targetType === 'class') return tid === studentClassRaw;
+        if (note.targetType === 'batch') return tid === studentBatchId || tid === studentBatchName;
+        return false;
+    });
+}
+
+function renderNotesCabinets() {
+    const area = document.getElementById('notesCabinetArea');
+    if (!area) return;
+
+    const visibleNotes = getVisibleNotesForUser();
+    const q = activeNoteSearch.trim().toLowerCase();
+
+    const filtered = visibleNotes.filter(n => {
+        const sub = (n.subject || "General").trim();
+        const matchSub = (activeNoteSubject === 'ALL' || sub === activeNoteSubject);
+        const matchSearch = !q ||
+            (n.title || "").toLowerCase().includes(q) ||
+            sub.toLowerCase().includes(q) ||
+            (n.desc || "").toLowerCase().includes(q);
+        return matchSub && matchSearch;
+    });
+
+    if (filtered.length === 0) {
+        area.innerHTML = `<div class="card" style="padding:30px; text-align:center; color:#888; border-radius:25px;">No notes match your search.</div>`;
+        return;
+    }
+
+    const grouped = {};
+    filtered.slice().reverse().forEach(note => {
+        const sub = (note.subject || "General").trim();
+        if (!grouped[sub]) grouped[sub] = [];
+        grouped[sub].push(note);
+    });
+
+    const getTargetLabel = (note) => {
+        if (note.targetType === 'batch') {
+            const b = db.batches.find(x => x.id === note.targetId);
+            return b ? `Batch: ${b.name}` : `Batch: ${note.targetId}`;
+        }
+        return `Class: ${note.targetId}`;
+    };
+
+    let cabHtml = '';
+    Object.keys(grouped).sort().forEach((sub, idx) => {
+        const items = grouped[sub];
+        const cabId = `libCab_${idx}`;
+        let rowsHtml = '';
+
+        items.forEach(note => {
+            const realIdx = db.notes.indexOf(note);
+            rowsHtml += `
+            <div class="lib-note-row">
+                <div style="flex:1;">
+                    <div class="lib-note-title">📄 ${note.title || 'Untitled Note'}</div>
+                    ${note.desc ? `<div class="lib-note-desc">${note.desc}</div>` : ''}
+                    <div class="lib-note-meta">📅 ${note.date || 'N/A'}${isAdmin ? ` • 🎯 ${getTargetLabel(note)}` : ''}</div>
+                </div>
+                <div class="pdf-group">
+                    ${note.fileId ? `<a class="btn-preview" target="_blank" href="https://drive.google.com/file/d/${note.fileId}/preview">👁️ VIEW</a>` : ''}
+                    ${isAdmin ? `<button class="btn-action" style="font-size:20px;" onclick="deleteItem('note', ${realIdx})">❌</button>` : ''}
+                </div>
+            </div>`;
+        });
+
+        cabHtml += `
+        <div class="lib-cabinet">
+            <div class="lib-cabinet-head" onclick="toggleNoteCabinet('${cabId}')">
+                <span>📂 ${sub}</span>
+                <span class="lib-count-badge">${items.length} File${items.length > 1 ? 's' : ''} ▾</span>
+            </div>
+            <div class="lib-cabinet-body" id="${cabId}">
+                ${rowsHtml}
+            </div>
+        </div>`;
+    });
+
+    area.innerHTML = cabHtml;
+}
+
+function renderNotes() {
+    if (!db.notes) db.notes = [];
+    let h = '';
+    let studentClassRaw = "";
+
+    // 1. Identify logged-in student's class
+    if (isStudent) {
+        const logN = loggedOfficialName.trim().toLowerCase();
+        db.batches.forEach(b => {
+            const f = (b.students || []).find(s => s.name.trim().toLowerCase() === logN);
+            if (f) { studentClassRaw = (f.className || "").trim(); }
+        });
+    }
+
+    if (!isAdmin && !studentClassRaw) {
+        document.getElementById('notesList').innerHTML = '<p style="text-align:center; padding:20px;">Identity not verified. Please login.</p>';
+        return;
+    }
+
+    // 2. Admin External Repository Previewer (preserved)
+    if (isAdmin) {
+        let uniqueClasses = new Set();
+        db.batches.forEach(b => (b.students || []).forEach(s => {
+            if (s.className) uniqueClasses.add(s.className.trim());
+        }));
+
+        let selectHtml = `<select id="adminNoteClassPreview" onchange="window.currentAdminNotePreview = this.value; renderNotes();" style="padding:15px; border-radius:15px; border:3px solid var(--accent-purple); font-weight:800; margin-bottom:25px; font-size:14.5px; width:100%; background:#fcfdfe;">
+            <option value="">-- Select a Class to Preview Student Buttons --</option>`;
+        uniqueClasses.forEach(cls => {
+            let isSelected = (window.currentAdminNotePreview === cls) ? 'selected' : '';
+            selectHtml += `<option value="${cls}" ${isSelected}>Preview ${cls.toUpperCase()} Repository</option>`;
+        });
+        selectHtml += `</select>`;
+
+        h += `<button onclick="showTab('homeDash')" class="btn" style="background:#f1f3f5; color:#333; margin-bottom:20px; width:auto; padding:10px 20px; font-size:13px; border-radius:15px; border:1px solid #ddd;">← Back to Home</button>`;
+        h += `<div style="text-align:center; margin-bottom:15px;">
+                <h2 style="color:var(--accent-purple); font-weight:900;">ADMIN CONTROL: STUDY MATERIAL</h2>
+                <p style="font-size:11.5px; color:#666; margin-bottom:15px;">Use the dropdown below to preview the external Google Sites repository that your students see.</p>
+              </div>` + selectHtml;
+
+        if (window.currentAdminNotePreview) studentClassRaw = window.currentAdminNotePreview;
+    }
+
+    // 3. External Google Sites Buttons (preserved)
+    if (studentClassRaw) {
+        const getSlug = (cls) => {
+            let c = cls.toLowerCase().trim();
+            let val = parseInt(c.replace(/[^0-9]/g, '')) || 0;
+            if (val === 0) {
+                if (c.includes("xii")) val = 12;
+                else if (c.includes("xi")) val = 11;
+                else if (c.includes("ix")) val = 9;
+                else if (c.includes("x")) val = 10;
+                else if (c.includes("viii")) val = 8;
+                else if (c.includes("vii")) val = 7;
+                else if (c.includes("vi")) val = 6;
+            }
+            let romanMap = { 6:"vith", 7:"viith", 8:"viiith", 9:"ixth", 10:"xth", 11:"xith", 12:"xiith" };
+            return { val, roman: "class-" + (romanMap[val] || val + "th"), num: "class-" + val + "th" };
+        };
+
+        const slug = getSlug(studentClassRaw);
+        const baseUrl = "https://sites.google.com/view/success-podiumei/study-material";
+
+        if (isStudent) {
+            h += `<button onclick="showTab('homeDash')" class="btn" style="background:#f1f3f5; color:#333; margin-bottom:20px; width:auto; padding:10px 20px; font-size:13px; border-radius:15px; border:1px solid #ddd;">← Back to Home</button>`;
+        }
+
+        h += `<p style="font-size:10px; color:#ccc; text-align:center; margin-bottom:15px;">System Detected: Class ${slug.val} (${studentClassRaw})</p>`;
+        h += `<div style="text-align:center; margin-bottom:25px;">
+                <h2 style="color:var(--accent-purple); font-weight:900;">${studentClassRaw.toUpperCase()} REPOSITORY</h2>
+              </div>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 30px;">`;
+
+        if (slug.val >= 6) {
+            let noteSub = (slug.val >= 11) ? "Phy/Chem/Bio" : "Sci/SST";
+            h += createStudyBtn(`📚 ${noteSub} Notes`, `${baseUrl}/notes/${slug.roman}`, "#4361ee");
+            h += createStudyBtn("📐 Maths Solutions", `${baseUrl}/solutions/maths/${slug.roman}`, "#2ecc71");
+        }
+        h += createStudyBtn("📝 Assignments", `${baseUrl}/assignments/${slug.roman}/maths`, "#f39c12");
+        if (slug.val >= 6) h += createStudyBtn("💡 NCERT Exemplars", `${baseUrl}/ncert-exemplers/${slug.num}/maths`, "#7209b7");
+        if (slug.val === 10 || slug.val === 12) h += createStudyBtn("📄 PYQ Papers", `${baseUrl}/previous-year-papers/${slug.roman}/maths`, "#e74c3c");
+        if (slug.val >= 6) h += createStudyBtn("📖 Ref. Books", `${baseUrl}/important-books/${slug.roman}/maths`, "#2d3436");
+        h += `</div>`;
+    }
+
+    // 4. ORGANIZED NOTES LIBRARY (INTERNAL UPLOADS)
+    const visibleNotes = getVisibleNotesForUser();
+    h += `<h3 style="color:#1b0a3c; font-weight:900; margin:10px 0 8px;">🗄️ UPLOADED NOTES LIBRARY</h3>`;
+
+    if (visibleNotes.length === 0) {
+        h += `<div class="card" style="padding:35px; text-align:center; color:#888; border-radius:25px;">No uploaded notes available yet.</div>`;
+        document.getElementById('notesList').innerHTML = h;
+        return;
+    }
+
+    // Extract unique subjects for filter pills
+    const subjectsSet = new Set();
+    visibleNotes.forEach(n => subjectsSet.add((n.subject || "General").trim()));
+    const subjects = Array.from(subjectsSet).sort();
+
+    if (activeNoteSubject !== 'ALL' && !subjects.includes(activeNoteSubject)) {
+        activeNoteSubject = 'ALL';
+    }
+
+    let pillsHtml = `<button class="lib-pill ${activeNoteSubject === 'ALL' ? 'active' : ''}" data-sub="ALL" onclick="setNoteSubjectFilter('ALL')">All (${visibleNotes.length})</button>`;
+    subjects.forEach(sub => {
+        const count = visibleNotes.filter(n => (n.subject || "General").trim() === sub).length;
+        const safeSubAttr = sub.replace(/"/g, '&quot;');
+        const safeSubJs = sub.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        pillsHtml += `<button class="lib-pill ${activeNoteSubject === sub ? 'active' : ''}" data-sub="${safeSubAttr}" onclick="setNoteSubjectFilter('${safeSubJs}')">${sub} (${count})</button>`;
+    });
+
+    h += `
+    <div class="lib-toolbar">
+        <input type="text" id="notesLibSearch" class="lib-search" placeholder="🔍 Search notes by topic, chapter, or subject..."
+               value="${activeNoteSearch.replace(/"/g, '&quot;')}"
+               oninput="activeNoteSearch = this.value; renderNotesCabinets();">
+        <div class="lib-pills">${pillsHtml}</div>
+    </div>
+    <div id="notesCabinetArea"></div>`;
+
+    document.getElementById('notesList').innerHTML = h;
+    renderNotesCabinets();
+}
+
+// Helper function to build consistent buttons
+function createStudyBtn(label, url, color) {
+    return `
+    <a href="${url}?authuser=0" target="_blank" style="text-decoration:none;">
+        <div style="background:${color}; color:white; padding:20px 10px; border-radius:20px; text-align:center; font-weight:800; font-size:13px; box-shadow:0 10px 20px rgba(0,0,0,0.1); height:100%; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:5px;">
+            ${label}
+        </div>
+    </a>`;
+}
+        function setHwSubjectFilter(sub) {
+    activeHwSubject = sub;
+    renderHomeworkCabinets();
+    document.querySelectorAll('#hwToolbar .lib-pill').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-sub') === sub);
+    });
+}
+
+function toggleHwCabinet(id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.toggle('collapsed');
+}
+
+function getVisibleHomeworkForUser() {
+    const list = db.homework || [];
+    if (!isStudent) return list;
+
+    let myB_ID = "", myB_Name = "", myC = "";
+    const logN = loggedOfficialName.trim().toLowerCase();
+    db.batches.forEach(b => {
+        const f = (b.students || []).find(s => s.name.trim().toLowerCase() === logN);
+        if (f) {
+            myB_ID = (b.id || "").toString().toLowerCase();
+            myB_Name = (b.name || "").toString().toLowerCase();
+            myC = (f.className || "").toString().toLowerCase();
+        }
+    });
+
+    return list.filter(i => {
+        const tid = (i.targetId || "").toString().trim().toLowerCase();
+        return (i.targetType === 'student' && tid === logN) ||
+               (i.targetType === 'batch' && (tid === myB_ID || tid === myB_Name)) ||
+               (i.targetType === 'class' && tid === myC);
+    });
+}
+
+function getHwSubjectLabel(hw) {
+    if (hw.subject && hw.subject.trim()) return hw.subject.trim();
+    return hw.targetType === 'student' ? 'Personal Assignments' : 'General Assignments';
+}
+
+function getHwTargetDisplay(hw) {
+    if (hw.targetType === 'batch') {
+        const b = db.batches.find(x => x.id === hw.targetId);
+        return b ? `Batch: ${b.name}` : `Batch: ${hw.targetId}`;
+    }
+    if (hw.targetType === 'class') return `Class: ${hw.targetId}`;
+    return `Student: ${hw.targetId}`;
+}
+
+function renderHomeworkCabinets() {
+    const area = document.getElementById('hwCabinetArea');
+    if (!area) return;
+
+    const visibleHw = getVisibleHomeworkForUser();
+    const q = activeHwSearch.trim().toLowerCase();
+
+    const filtered = visibleHw.filter(hw => {
+        const sub = getHwSubjectLabel(hw);
+        const matchSub = (activeHwSubject === 'ALL' || sub === activeHwSubject);
+        const targetLabel = getHwTargetDisplay(hw).toLowerCase();
+        const matchSearch = !q ||
+            sub.toLowerCase().includes(q) ||
+            (hw.task || '').toLowerCase().includes(q) ||
+            (hw.date || '').toLowerCase().includes(q) ||
+            (hw.due || '').toLowerCase().includes(q) ||
+            targetLabel.includes(q);
+        return matchSub && matchSearch;
+    });
+
+    if (filtered.length === 0) {
+        area.innerHTML = `<div class="card" style="padding:30px; text-align:center; color:#888;">No homework assignments match your search.</div>`;
+        return;
+    }
+
+    const grouped = {};
+    filtered.slice().reverse().forEach(hw => {
+        const sub = getHwSubjectLabel(hw);
+        if (!grouped[sub]) grouped[sub] = [];
+        grouped[sub].push(hw);
+    });
+
+    const todayStr = new Date().toISOString().split('T')[0];
+    let cabHtml = '';
+
+    Object.keys(grouped).sort().forEach((sub, idx) => {
+        const items = grouped[sub];
+        const cabId = `hwCab_${idx}`;
+        let rowsHtml = '';
+
+        items.forEach(hw => {
+            const realIdx = db.homework.indexOf(hw);
+            const isPastDue = hw.due && hw.due < todayStr;
+            const duePill = hw.due
+                ? `<span class="hw-due-pill ${isPastDue ? 'hw-due-late' : 'hw-due-ok'}">Due: ${hw.due}</span>`
+                : '';
+            rowsHtml += `
+            <div class="lib-note-row">
+                <div style="flex:1;">
+                    <div class="lib-note-title">📌 ${hw.task || 'Assignment'}</div>
+                    <div class="lib-note-meta">📅 Issued: ${hw.date || 'N/A'} ${duePill}${isAdmin ? ` • 🎯 ${getHwTargetDisplay(hw)}` : ''}</div>
+                </div>
+                <div class="pdf-group">
+                    ${hw.fileId ? `<a class="btn-preview" target="_blank" href="https://drive.google.com/file/d/${hw.fileId}/preview">👁️ VIEW</a>` : ''}
+                    ${isAdmin ? `<button class="btn-action" onclick="openEdit('hw', ${realIdx})">✏️</button><button class="btn-action" onclick="deleteItem('hw', ${realIdx})">❌</button>` : ''}
+                </div>
+            </div>`;
+        });
+
+        cabHtml += `
+        <div class="lib-cabinet">
+            <div class="lib-cabinet-head" onclick="toggleHwCabinet('${cabId}')">
+                <span>📂 ${sub}</span>
+                <span class="lib-count-badge">${items.length} Task${items.length > 1 ? 's' : ''} ▾</span>
+            </div>
+            <div class="lib-cabinet-body" id="${cabId}">
+                ${rowsHtml}
+            </div>
+        </div>`;
+    });
+
+    area.innerHTML = cabHtml;
+}
+
+function renderHomework() {
+    const container = document.getElementById('hwList');
+    if (!container) return;
+
+    const visibleHw = getVisibleHomeworkForUser();
+    const headerHtml = `<h3 style="color:#1b0a3c; font-weight:900; margin:6px 0 8px;">🗄️ HOMEWORK LIBRARY CABINET</h3>`;
+
+    if (visibleHw.length === 0) {
+        container.innerHTML = headerHtml + `<div class="card" style="padding:35px; text-align:center; color:#888;">No assignments found for your profile.</div>`;
+        return;
+    }
+
+    const subjectsSet = new Set();
+    visibleHw.forEach(hw => subjectsSet.add(getHwSubjectLabel(hw)));
+    const subjects = Array.from(subjectsSet).sort();
+
+    if (activeHwSubject !== 'ALL' && !subjects.includes(activeHwSubject)) {
+        activeHwSubject = 'ALL';
+    }
+
+    let pillsHtml = `<button class="lib-pill ${activeHwSubject === 'ALL' ? 'active' : ''}" data-sub="ALL" onclick="setHwSubjectFilter('ALL')">All (${visibleHw.length})</button>`;
+    subjects.forEach(sub => {
+        const count = visibleHw.filter(hw => getHwSubjectLabel(hw) === sub).length;
+        const safeSubAttr = sub.replace(/"/g, '&quot;');
+        const safeSubJs = sub.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        pillsHtml += `<button class="lib-pill ${activeHwSubject === sub ? 'active' : ''}" data-sub="${safeSubAttr}" onclick="setHwSubjectFilter('${safeSubJs}')">${sub} (${count})</button>`;
+    });
+
+    container.innerHTML = `
+        ${headerHtml}
+        <div class="lib-toolbar" id="hwToolbar">
+            <input type="text" id="hwLibSearch" class="lib-search" placeholder="🔍 Search homework by subject, task, or due date..."
+                   value="${activeHwSearch.replace(/"/g, '&quot;')}"
+                   oninput="activeHwSearch = this.value; renderHomeworkCabinets();">
+            <div class="lib-pills">${pillsHtml}</div>
+        </div>
+        <div id="hwCabinetArea"></div>`;
+
+    renderHomeworkCabinets();
+}
+
+        /* 
+           ==========================================================================
+           7. PROFESSIONAL DIGITAL RECEIPT BRIDGE (MATCHED TO IMAGE)
+           ==========================================================================
+        */
+        function formatFeeAppDate(dateStr, format) {
+            if (!dateStr) return '';
+            const d = new Date(dateStr);
+            if (isNaN(d.getTime())) return 'Invalid Date';
+            const day = String(d.getDate()).padStart(2, '0');
+            const monthNum = String(d.getMonth() + 1).padStart(2, '0');
+            const year = d.getFullYear();
+            const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+            const monthName = monthNames[d.getMonth()];
+            const fmt = format || (bridgedSettings && bridgedSettings.dateFormat) || 'dd-MMM-yyyy';
+
+            switch (fmt) {
+                case 'MM/dd/yyyy': return `${monthNum}/${day}/${year}`;
+                case 'yyyy-MM-dd': return `${year}-${monthNum}-${day}`;
+                case 'dd.MM.yyyy': return `${day}.${monthNum}.${year}`;
+                case 'dd-MMM-yyyy':
+                default: return `${day}-${monthName}-${year}`;
+            }
+        }
+
+        function formatFeeAppTime(dateStr) {
+            if (!dateStr) return '';
+            const d = new Date(dateStr);
+            if (isNaN(d.getTime())) return '';
+            return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+        }
+
+        function formatFeeAppCurrency(amount, currencyCode) {
+            const curr = currencyCode || (bridgedSettings && bridgedSettings.defaultCurrencyCode) || 'INR';
+            const num = parseFloat(amount || 0);
+            try {
+                return new Intl.NumberFormat(undefined, { style: 'currency', currency: curr, minimumFractionDigits: 2 }).format(num);
+            } catch (e) {
+                return `${num.toFixed(2)} ${curr}`;
+            }
+        }
+
+        function renderFeesListOnly() {
+            const area = document.getElementById('feesListArea');
+            if (!area) return;
+
+            let target = isStudent ? loggedOfficialName : (document.getElementById('feeStudentSel') ? document.getElementById('feeStudentSel').value : '');
+            let combined = [];
+
+            bridgedReceipts.forEach((r, idx) => {
+                const rDate = new Date(r.dateTime);
+                if (r.payer && r.payer.trim().toLowerCase() === (target || '').trim().toLowerCase() && rDate >= new Date(2026, 3, 1)) {
+                    combined.push({ type: 'bridged', bridgeIdx: idx, id: r.id, month: r.feeMonth, amount: r.amount, currency: r.currency, method: r.method || '', date: r.dateTime, raw: r });
+                }
+            });
+
+            (db.fees || []).forEach(f => {
+                if (f.student === target) {
+                    combined.push({ type: 'manual', id: '', month: f.month, amount: f.amount, currency: 'INR', method: 'Manual', date: f.paidDate, fileId: f.fileId });
+                }
+            });
+
+            const q = activeFeeSearch.trim().toLowerCase();
+            const filtered = combined.filter(item => {
+                if (!q) return true;
+                const dStr = formatFeeAppDate(item.date).toLowerCase();
+                return (item.month || '').toLowerCase().includes(q) ||
+                       String(item.amount || '').includes(q) ||
+                       String(item.id || '').toLowerCase().includes(q) ||
+                       (item.method || '').toLowerCase().includes(q) ||
+                       dStr.includes(q);
+            });
+
+            let h = '<div class="card-header">💳 Academic Ledger (Fee Receipts)</div>';
+            if (filtered.length === 0) {
+                h += `<div class="row" style="justify-content:center; color:#888;">No fee receipts match your search.</div>`;
+            } else {
+                filtered.sort((a, b) => new Date(b.date) - new Date(a.date)).forEach(item => {
+                    const actionBtn = item.type === 'bridged'
+                        ? `<button class="btn-post" style="padding:10px 18px !important; margin:0 !important; width:auto; font-size:12.5px !important; border-radius:12px !important;" onclick="viewVirtualReceiptByIndex(${item.bridgeIdx})">🧾 OPEN RECEIPT</button>`
+                        : (item.fileId ? `<a class="btn-preview" target="_blank" href="https://drive.google.com/file/d/${item.fileId}/preview">👁️ VIEW PDF</a>` : '');
+                    h += `<div class="row">
+                        <div class="s-name-block">
+                            <span class="s-name">${item.month || 'Fee Payment'}</span>
+                            <span class="s-meta">Paid on ${formatFeeAppDate(item.date)} • ${formatFeeAppCurrency(item.amount, item.currency)}${item.id ? ` • #${item.id}` : ''}</span>
+                        </div>
+                        <div class="pdf-group">
+                            ${actionBtn}
+                        </div>
+                    </div>`;
+                });
+            }
+            area.innerHTML = `<div class="card">${h}</div>`;
+        }
+
+        function renderFees() {
+            const container = document.getElementById('feeHistory');
+            if (!container) return;
+            const target = isStudent ? loggedOfficialName : (document.getElementById('feeStudentSel') ? document.getElementById('feeStudentSel').value : '');
+            const lateBannerHtml = buildLateFeeBannerHtml(target, false);
+            updateLateFeeNavIndicator();
+
+            container.innerHTML = `
+                ${lateBannerHtml}
+                <div class="lib-toolbar" style="margin-top:0;">
+                    <input type="text" id="feeLibSearch" class="lib-search" style="margin-bottom:0 !important;"
+                           placeholder="🔍 Search fee receipts by month, amount, date, or receipt no..."
+                           value="${activeFeeSearch.replace(/"/g, '&quot;')}"
+                           oninput="activeFeeSearch = this.value; renderFeesListOnly();">
+                </div>
+                <div id="feesListArea"></div>`;
+            renderFeesListOnly();
+        }
+
+        function viewVirtualReceiptByIndex(idx) {
+            const r = bridgedReceipts[idx];
+            if (r) viewVirtualReceipt(r);
+        }
+
+        /**
+         * EXACT FEE RECEIPT GENERATOR (1:1 Match with Fee Receipt App)
+         */
+        let currentViewedReceipt = null;
+        let spScreenshotHintTimer = null;
+
+        function viewVirtualReceipt(r) {
+            if (!r) return;
+            currentViewedReceipt = r;
+            const s = bridgedSettings || {};
+            const payerLower = (r.payer || '').trim().toLowerCase();
+            const profile = bridgedProfiles.find(p => p.name && p.name.trim().toLowerCase() === payerLower);
+
+            // Fallback student class, shift, photo & saved email from portal DB
+            let portalClass = '';
+            let portalShift = '';
+            let portalPhoto = '';
+            let portalEmail = '';
+            db.batches.forEach(b => {
+                const found = (b.students || []).find(st => st.name && st.name.trim().toLowerCase() === payerLower);
+                if (found) {
+                    portalClass = found.className || '';
+                    portalShift = b.name || '';
+                    if (found.profile) {
+                        if (found.profile.photo) portalPhoto = found.profile.photo;
+                        if (found.profile.email) portalEmail = found.profile.email;
+                    }
+                }
+            });
+
+            const studentPhoto = (profile && profile.photo) ? profile.photo : portalPhoto;
+            const receiptClass = r.receiptClass || (profile && profile.defaultClass) || portalClass || '-';
+            const receiptShift = r.shift || (profile && profile.shift) || portalShift || '';
+            const currency = r.currency || s.defaultCurrencyCode || 'INR';
+
+            const baseAmt = (parseFloat(r.baseAmount) > parseFloat(r.amount)) ? parseFloat(r.baseAmount) : null;
+            const discountType = r.discountTypeApplied || 'none';
+            const hasDiscount = (discountType !== 'none' && parseFloat(r.discountValueApplied || 0) > 0);
+            const discountText = hasDiscount
+                ? (discountType === 'percent' ? `${r.discountValueApplied}%` : formatFeeAppCurrency(r.discountValueApplied, currency))
+                : '';
+
+            const purpose = r.purpose || 'Monthly Tuition Fees';
+            const issuedBy = r.issuedBy || s.defaultReceiverName || 'Tauheed Qamar';
+            const method = r.method || 'Cash';
+            const paymentDate = formatFeeAppDate(r.dateTime, s.dateFormat);
+            const paymentTime = formatFeeAppTime(r.dateTime);
+            const finalAmountFormatted = formatFeeAppCurrency(r.amount, currency);
+
+            // Company Header (uses Fee Receipt App settings, falls back to Success Podium defaults)
+            const compLogo = s.companyLogo || LOGO_BASE64;
+            const compName = s.companyName || 'Success Podium Coaching Institute';
+            const compAddress = s.companyAddress !== undefined ? s.companyAddress : 'A-117, Rehana Apartment, Johri Farm, New Delhi - 25';
+            const compContact = s.companyContact !== undefined ? s.companyContact : '9990761961';
+            const compEmail = s.companyEmail !== undefined ? s.companyEmail : 'successpodiumei@gmail.com';
+            const compWebsite = s.companyWebsite || '';
+
+            const showSig = (s.presetSignatureEnabled !== undefined)
+                ? (s.presetSignatureEnabled && !!s.presetSignature)
+                : !!STAMP_BASE64;
+            const sigSrc = (s.presetSignatureEnabled && s.presetSignature) ? s.presetSignature : STAMP_BASE64;
+            const footerText = s.footerText || '';
+            const alignment = s.receiptAlignment || 'left';
+
+            const summaryHtml = `Received in <strong>${method}</strong> from <strong>${r.payer}</strong> the amount of <strong>${finalAmountFormatted}</strong> for "<strong>${purpose}</strong>".`;
+
+            const html = `
+                <button data-html2canvas-ignore="true" onclick="closeModal()" class="sp-fee-close-btn" title="Close Receipt">✕</button>
+                <div class="sp-fee-receipt-wrap" id="spReceiptScreenWrap" onclick="handleReceiptScreenTap(event)">
+                    <div class="receipt-container" id="receiptToPrint" style="text-align: ${alignment};">
+                        ${studentPhoto ? `
+                        <div class="student-photo-on-receipt-container">
+                            <img class="receipt-student-photo" src="${studentPhoto}" alt="Student Photo" onerror="this.parentElement.style.display='none'">
+                        </div>` : ''}
+
+                        <div class="company-header">
+                            ${compLogo ? `<img class="company-logo-preview" src="${compLogo}" alt="Company Logo" onerror="this.style.display='none'">` : ''}
+                            ${compName ? `<h3>${compName}</h3>` : ''}
+                            ${compAddress ? `<p>${compAddress.replace(/\n/g, '<br>')}</p>` : ''}
+                            ${compContact ? `<p>Contact: ${compContact}</p>` : ''}
+                            ${compEmail ? `<p>Email: ${compEmail}</p>` : ''}
+                            ${compWebsite ? `<p>Website: ${compWebsite}</p>` : ''}
+                        </div>
+
+                        <h2 class="receipt-title">Fee Receipt</h2>
+
+                        <div class="receipt-details">
+                            <div class="detail-row"><span class="detail-label">No:</span><span class="detail-value val-receipt-no">${r.id || '-'}</span></div>
+                            <div class="detail-row"><span class="detail-label">Payment Date:</span><span class="detail-value">${paymentDate}</span></div>
+                            <div class="detail-row"><span class="detail-label">Payment Time:</span><span class="detail-value">${paymentTime}</span></div>
+                            <div class="detail-row"><span class="detail-label">From:</span><span class="detail-value val-receipt-from">${r.payer || '-'}</span></div>
+                            <div class="detail-row"><span class="detail-label">Class:</span><span class="detail-value">${receiptClass}</span></div>
+                            ${receiptShift ? `<div class="detail-row"><span class="detail-label">Shift:</span><span class="detail-value">${receiptShift}</span></div>` : ''}
+                            <div class="detail-row"><span class="detail-label">Currency:</span><span class="detail-value">${currency}</span></div>
+                            ${baseAmt ? `<div class="detail-row"><span class="detail-label">Base Fee:</span><span class="detail-value">${formatFeeAppCurrency(baseAmt, currency)}</span></div>` : ''}
+                            ${hasDiscount ? `<div class="detail-row"><span class="detail-label">Discount:</span><span class="detail-value">${discountText}</span></div>` : ''}
+                            <div class="detail-row"><span class="detail-label">Final Amount:</span><span class="detail-value amount">${finalAmountFormatted}</span></div>
+                            <div class="detail-row"><span class="detail-label">For:</span><span class="detail-value">${purpose}</span></div>
+                            <div class="detail-row"><span class="detail-label">Fee Month:</span><span class="detail-value val-receipt-feemonth">${r.feeMonth || '-'}</span></div>
+                            ${r.feeDueDate ? `<div class="detail-row"><span class="detail-label">Due On:</span><span class="detail-value">${formatFeeAppDate(r.feeDueDate, s.dateFormat)}</span></div>` : ''}
+                            ${r.parentWhatsApp ? `<div class="detail-row"><span class="detail-label">Parent WA:</span><span class="detail-value">${r.parentWhatsApp}</span></div>` : ''}
+                            <div class="detail-row"><span class="detail-label">Issued By:</span><span class="detail-value">${issuedBy}</span></div>
+                            <div class="detail-row"><span class="detail-label">Method:</span><span class="detail-value">${method}</span></div>
+                            ${(method === 'UPI' && r.upiAppName) ? `<div class="detail-row"><span class="detail-label">UPI App:</span><span class="detail-value">${r.upiAppName}</span></div>` : ''}
+                            ${(method === 'UPI' && r.upiRefNo) ? `<div class="detail-row"><span class="detail-label">UPI Ref No:</span><span class="detail-value">${r.upiRefNo}</span></div>` : ''}
+                            ${(method === 'Online' && r.paymentLink) ? `<div class="detail-row"><span class="detail-label">Payment Link:</span><span class="detail-value" style="word-break:break-all;">${r.paymentLink}</span></div>` : ''}
+                            ${(method === 'Online') ? `<div class="detail-row"><span class="detail-label">Online Payment Status:</span><span class="detail-value">${r.onlineStatus || 'pending'}</span></div>` : ''}
+                            ${(method === 'Online' && r.onlineTransactionId) ? `<div class="detail-row"><span class="detail-label">Online Txn ID:</span><span class="detail-value">${r.onlineTransactionId}</span></div>` : ''}
+                        </div>
+
+                        <div class="summary-stamp-row">
+                            <div class="receipt-summary">${summaryHtml}</div>
+                            ${showSig ? `<div class="receipt-signature"><img src="${sigSrc}" alt="Signature" onerror="this.parentElement.style.display='none'"></div>` : ''}
+                        </div>
+
+                        ${footerText ? `<div class="receipt-footer"><p>${footerText}</p></div>` : ''}
+                    </div>
+
+                    <div class="sp-fee-actions" data-html2canvas-ignore="true">
+                        <button type="button" class="sp-fee-btn-shot" onclick="enterReceiptScreenshotMode(event)">Show for Screenshot</button>
+                    </div>
+
+                    <button type="button" id="spCloseScreenshotBtn" class="hidden" onclick="exitReceiptScreenshotMode(event)">Close Preview</button>
+                </div>
+            `;
+
+            document.getElementById('modalInputs').innerHTML = html;
+            document.getElementById('modalTitle').style.display = 'none';
+            document.getElementById('modalFooter').style.display = 'none';
+            document.getElementById('editModal').style.display = 'block';
+        }
+
+        function enterReceiptScreenshotMode(e) {
+            if (e) e.stopPropagation();
+            document.body.classList.add('sp-screenshot-mode');
+            const closeBtn = document.getElementById('spCloseScreenshotBtn');
+            if (closeBtn) closeBtn.classList.add('hidden');
+
+            let hint = document.getElementById('spScreenshotHint');
+            if (!hint) {
+                hint = document.createElement('div');
+                hint.id = 'spScreenshotHint';
+                hint.textContent = 'Screenshot ready • Tap screen to show Close button';
+                hint.style.cssText = 'position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:rgba(31,18,53,0.85); color:#fff; padding:7px 14px; border-radius:20px; font-size:12px; font-weight:600; z-index:2147483647; pointer-events:none; white-space:nowrap;';
+                document.body.appendChild(hint);
+            }
+            hint.style.display = 'block';
+            clearTimeout(spScreenshotHintTimer);
+            spScreenshotHintTimer = setTimeout(() => {
+                hint.style.display = 'none';
+            }, 1600);
+        }
+
+        function exitReceiptScreenshotMode(e) {
+            if (e) e.stopPropagation();
+            document.body.classList.remove('sp-screenshot-mode');
+            const closeBtn = document.getElementById('spCloseScreenshotBtn');
+            if (closeBtn) closeBtn.classList.add('hidden');
+            const hint = document.getElementById('spScreenshotHint');
+            if (hint) hint.style.display = 'none';
+        }
+
+        function handleReceiptScreenTap(e) {
+            if (!document.body.classList.contains('sp-screenshot-mode')) return;
+            const closeBtn = document.getElementById('spCloseScreenshotBtn');
+            if (!closeBtn || e.target === closeBtn) return;
+            closeBtn.classList.toggle('hidden');
+        }
+
+        async function saveFee() { 
+            if(!isAdmin) return; 
+            const input = document.getElementById('feeFile');
+            if(!input.files.length) { alert("Please select receipt photos first"); return; }
+            
+            document.getElementById('status').innerText = "⏳ PROCESSING RECEIPTS...";
+            
+            // Logic to convert multiple fee images to one PDF
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            for (let i = 0; i < input.files.length; i++) {
+                if (i > 0) doc.addPage();
+                const imgData = await new Promise(resolve => {
+                    const reader = new FileReader();
+                    reader.onload = (e) => resolve(e.target.result);
+                    reader.readAsDataURL(input.files[i]);
+                });
+                doc.addImage(imgData, 'JPEG', 10, 10, 190, 280);
+            }
+            
+            const base64Data = doc.output('datauristring').split(',')[1];
+            let fid = null; 
+            
+            const res = await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify({ action: 'upload', filename: `Fee_${Date.now()}.pdf`, mimeType: 'application/pdf', base64: base64Data })}); 
+            const data = await res.json(); 
+            fid = data.fileId; 
+
+            db.fees.push({ student: document.getElementById('feeStudentSel').value, month: document.getElementById('feeMonth').value, amount: document.getElementById('feeAmt').value, paidDate: new Date().toISOString(), fileId: fid }); 
+            renderFees(); 
+            document.getElementById('status').innerText = "📡 MASTER PRO ONLINE";
+        }
+        /* 
+           ==========================================================================
+           8. PERSISTENT MIGRATION & MGMT ENGINE
+           ==========================================================================
+        */
+        function renderMgmtListOnly() {
+            const area = document.getElementById('mgmtListArea');
+            if (!area) return;
+            const q = activeMgmtSearch.trim().toLowerCase();
+            let h = '';
+            db.batches.forEach((b, bi) => {
+                const batchMatch = !q || (b.name || '').toLowerCase().includes(q);
+                let sH = '';
+                let matchCount = 0;
+                (b.students || []).forEach((s, si) => {
+                    const stuMatch = batchMatch ||
+                        (s.name || '').toLowerCase().includes(q) ||
+                        (s.username || '').toLowerCase().includes(q) ||
+                        (s.className || '').toLowerCase().includes(q);
+                    if (!stuMatch) return;
+                    matchCount++;
+                    sH += `<div class="row"><span><b class="s-name">${s.name}</b><br><small class="s-meta">${s.className ? 'Class ' + s.className + ' • ' : ''}U: ${s.username} | P: ${s.password}</small></span>
+                    <div style="display:flex; gap:8px;"><button class="btn-action" onclick="openEdit('student', ${bi}, ${si})">✏️ Shift</button><button class="btn-action" onclick="deleteItem('student', ${bi}, ${si})">❌</button></div></div>`;
+                });
+                if (batchMatch || matchCount > 0) {
+                    h += `<div class="card"><div class="card-header" style="background:linear-gradient(135deg,#1e293b,#334155) !important"><span>${b.name} (${(b.students||[]).length})</span><div style="display:flex; gap:12px; margin-top:6px;"><button class="btn-action" style="color:white" onclick="openEdit('batch', ${bi})">✏️</button><button class="btn-action" style="color:white" onclick="deleteItem('batch', ${bi})">❌</button></div></div>${sH || '<div class="row" style="justify-content:center; color:#888;">No students in this batch.</div>'}</div>`;
+                }
+            });
+            area.innerHTML = h || `<div class="card" style="padding:30px; text-align:center; color:#888;">No matching students or batches found.</div>`;
+        }
+
+        function renderMgmt() {
+            if (!isAdmin) return;
+            const container = document.getElementById('mgmtGrid');
+            if (!container) return;
+            container.innerHTML = `
+                <div class="lib-toolbar" style="margin-top:0;">
+                    <input type="text" id="mgmtLibSearch" class="lib-search" style="margin-bottom:0 !important;"
+                           placeholder="🔍 Search enrolled students by name, class, username, or batch..."
+                           value="${activeMgmtSearch.replace(/"/g, '&quot;')}"
+                           oninput="activeMgmtSearch = this.value; renderMgmtListOnly();">
+                </div>
+                <div id="mgmtListArea"></div>`;
+            renderMgmtListOnly();
+        }
+
+      function openEdit(type, idx, subIdx = null) {
+    const container = document.getElementById('modalInputs'); 
+    container.innerHTML = '';
+    
+   if(type === 'student') { 
+        const s = db.batches[idx].students[subIdx]; 
+        let bOpts = db.batches.map(b => `<option value="${b.id}" ${db.batches[idx].id === b.id ? 'selected' : ''}>${b.name}</option>`).join('');
+        
+        container.innerHTML = `
+            <label>Full Name</label><input type="text" id="ed1" value="${s.name}">
+            <label>Class Level</label><input type="text" id="edClass" value="${s.className || ''}">
+            
+            <label>Class Behavior & Discipline</label>
+            <select id="edBehavior" style="margin-bottom:30px;">
+                <option value="A" ${s.behavior === 'A' ? 'selected' : ''}>Grade A (Excellent)</option>
+                <option value="B" ${s.behavior === 'B' ? 'selected' : ''}>Grade B (Good)</option>
+                <option value="C" ${s.behavior === 'C' ? 'selected' : ''}>Grade C (Needs Improvement)</option>
+                <option value="D" ${s.behavior === 'D' ? 'selected' : ''}>Grade D (Poor/Alert)</option>
+            </select>
+
+            <label>Shift/Batch</label><select id="edBatch">${bOpts}</select>
+            <div style="display:flex; gap:15px;">
+                <div style="flex:1;"><label>Username</label><input type="text" id="ed2" value="${s.username}"></div>
+                <div style="flex:1;"><label>Access PIN</label><input type="text" id="ed3" value="${s.password}"></div>
+            </div>`; 
+    }
+ else if(type === 'test') {
+        const t = db.testLogs[idx]; 
+        container.innerHTML = `
+            <label>Subject</label><input type="text" id="ed1" value="${t.sub}">
+            <label>Marks Obtained</label><input type="number" id="ed2" value="${t.ob}">
+            <label>Total Marks</label><input type="number" id="ed3" value="${t.tot}">`;
+    } else if(type === 'hw') {
+        const h = db.homework[idx]; 
+        container.innerHTML = `
+            <label>Subject</label><input type="text" id="edHwSub" value="${h.subject || 'General'}">
+            <label>Task</label><textarea id="ed1" rows="5" style="width:100%; border:2px solid #eee; border-radius:15px; padding:10px;">${h.task}</textarea>
+            <label>Due Date</label><input type="date" id="ed2" value="${h.due}">`;
+    } else if(type === 'batch') {
+        // ADDED THIS PART FOR BATCH EDITING
+        const b = db.batches[idx];
+        container.innerHTML = `
+            <label>Batch Title</label><input type="text" id="ed1" value="${b.name}">
+            <label>Daily Start Time</label><input type="time" id="ed2" value="${b.start}">
+            <label>Daily End Time</label><input type="time" id="ed3" value="${b.end}">`;
+    }
+
+   document.getElementById('modalSaveBtn').onclick = () => saveEdit(type, idx, subIdx);
+            document.getElementById('modalTitle').style.display = 'block';  // Shows "Modify Record"
+            document.getElementById('modalFooter').style.display = 'flex';  // Shows Save/Cancel buttons
+            document.getElementById('editModal').style.display = 'block';
+}
+        function saveEdit(type, idx, subIdx) {
+    if(type === 'student') { 
+        const oldB = db.batches[idx]; 
+        const s = oldB.students[subIdx]; 
+        const nBId = document.getElementById('edBatch').value;
+        s.name = document.getElementById('ed1').value; 
+        s.className = document.getElementById('edClass').value;
+        s.username = document.getElementById('ed2').value; 
+        s.password = document.getElementById('ed3').value;
+        if(oldB.id !== nBId) { 
+            db.batches.find(b => b.id === nBId).students.push(s); 
+            oldB.students.splice(subIdx, 1); 
+        }
+    } else if(type === 'test') {
+        const t = db.testLogs[idx]; 
+        t.sub = document.getElementById('ed1').value; 
+        t.ob = parseFloat(document.getElementById('ed2').value); 
+        t.tot = parseFloat(document.getElementById('ed3').value); 
+        t.pct = Math.round((t.ob/t.tot)*100);
+    } else if(type === 'hw') {
+        const h = db.homework[idx]; 
+        if (document.getElementById('edHwSub')) h.subject = document.getElementById('edHwSub').value.trim() || 'General';
+        h.task = document.getElementById('ed1').value; 
+        h.due = document.getElementById('ed2').value;
+    } else if(type === 'batch') {
+        // ADDED THIS PART TO SAVE BATCH CHANGES
+        const b = db.batches[idx];
+        b.name = document.getElementById('ed1').value;
+        b.start = document.getElementById('ed2').value;
+        b.end = document.getElementById('ed3').value;
+    }
+    closeModal(); 
+    renderAll();
+}
+
+        function deleteItem(type, idx, sIdx = null) {
+    if(!isAdmin || !confirm("Delete record permanently?")) return;
+    
+    if(type==='test') db.testLogs.splice(idx,1); 
+    else if(type==='hw') db.homework.splice(idx,1); 
+    else if(type==='note') db.notes.splice(idx,1); 
+    else if(type==='batch') db.batches.splice(idx,1); 
+    else if(type==='student') db.batches[idx].students.splice(sIdx,1);
+    else if(type==='notice') db.notices.splice(idx, 1); // <--- ADD THIS LINE
+    
+    renderAll(); // This refreshes the screen
+}
+
+        function generateAutoCreds() { 
+            const n = document.getElementById('sName').value.trim(); if(!n) return; 
+            document.getElementById('sUser').value = n.split(' ')[0].toLowerCase() + Math.floor(100+Math.random()*900); 
+            document.getElementById('sPass').value = Math.random().toString(36).slice(-8).toUpperCase(); 
+        }
+
+        function addStudent() { 
+    if(!isAdmin) return; 
+    const b = db.batches.find(x => x.id === document.getElementById('sBatchSel').value); 
+    if(b) { 
+        b.students.push({ 
+            name: document.getElementById('sName').value.trim(), 
+            username: document.getElementById('sUser').value.trim(), 
+            password: document.getElementById('sPass').value.trim(), 
+            className: document.getElementById('sClass').value.trim(),
+            // LEGACY COUNTERS (These hold data from deleted months)
+            hPresent: 0, 
+            hTotalDays: 0
+        }); 
+        renderAll(); 
+    }
+}
+
+        function addBatch() { if(!isAdmin) return; db.batches.push({ id: 'b'+Date.now(), name: document.getElementById('bName').value, start: document.getElementById('bStart').value, end: document.getElementById('bEnd').value, students: [] }); renderAll(); }
+        function closeModal() { exitReceiptScreenshotMode(); document.getElementById('editModal').style.display = 'none'; }
+        
+        function showTab(id) { 
+    // 1. Reset all sections and buttons
+    document.querySelectorAll('section').forEach(s => s.classList.remove('active')); 
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active')); 
+    
+    // 2. Activate the current section
+    const targetSection = document.getElementById(id);
+    if(targetSection) targetSection.classList.add('active'); 
+    
+    // 3. Highlight the correct button
+    const btnId = 'n-' + (id==='marking'?'mark':id==='tests'?'test':id==='homeDash'?'home':id);
+    const btn = document.getElementById(btnId);
+    if(btn) btn.classList.add('active'); 
+
+    // 4. Run specific tab logic safely
+    try {
+        if(id === 'profile') renderProfile(); 
+        if(id === 'reports' && isStudent) generateReport();
+if(id === 'notes') renderNotes();
+if(id === 'notices') renderNotices();
+    } catch(e) { console.error("Tab error:", e); }
+}
+        
+    function updateDropdowns() {
+    try {
+        const selTest = document.getElementById('testStudentSel') ? document.getElementById('testStudentSel').value : "";
+        let stu = '<option value="">Select Student</option>', bat = '<option value="">Select Batch</option>', clsSet = new Set();
+        
+        db.batches.forEach(b => { 
+            bat += `<option value="${b.id}">${b.name}</option>`; 
+            (b.students || []).forEach(s => { 
+                stu += `<option value="${s.name}">${s.name}</option>`; 
+                if(s.className) clsSet.add(s.className); 
+            }); 
+        });
+
+        // Helper to update only if element exists
+        const safeFill = (id, html) => {
+            const el = document.getElementById(id);
+            if (el) el.innerHTML = html;
+        };
+
+        safeFill('sBatchSel', bat);
+        safeFill('hwBatchSel', bat);
+        safeFill('noteBatchSel', bat);
+        safeFill('testStudentSel', stu);
+        safeFill('feeStudentSel', stu);
+        safeFill('repStudent', stu);
+        safeFill('hwStudentSelIndiv', stu);
+
+        let cHtml = '<option value="">Select Class</option>'; 
+        clsSet.forEach(c => cHtml += `<option value="${c}">${c}</option>`);
+        safeFill('hwClassSel', cHtml);
+        safeFill('noteClassSel', cHtml);
+        
+        if(document.getElementById('testStudentSel')) document.getElementById('testStudentSel').value = selTest;
+    } catch (e) { console.log("Dropdown update skipped: " + e.message); }
+}
+
+function renderAll() { 
+    try {
+        updateDropdowns(); 
+        renderAttendance(); 
+        renderTests(); 
+        renderHomework(); 
+        renderFees(); 
+        if(db.notes) renderNotes(); 
+        renderMgmt(); 
+if(isAdmin || isStudent) renderHomeDash();
+        // Notice Board call removed to prevent crash
+    } catch(e) {
+        console.warn("Render error bypassed: " + e.message);
+    }
+}
+/* 
+           ===============<script src="https==========================================================
+           9. PERFORMANCE CHARTING SUITE
+           ==========================================================================
+        */
+        let chart = null;
+       function filterReportDropdown(query) {
+    const sel = document.getElementById('repStudent');
+    if (!sel) return;
+    const q = (query || '').trim().toLowerCase();
+    let firstMatch = '';
+    Array.from(sel.options).forEach(opt => {
+        if (!opt.value) { opt.hidden = false; return; }
+        const match = !q || opt.textContent.toLowerCase().includes(q);
+        opt.hidden = !match;
+        if (match && !firstMatch) firstMatch = opt.value;
+    });
+    if (q && firstMatch) {
+        sel.value = firstMatch;
+        generateReport();
+    }
+}
+
+function renderReportTestRows(studentName) {
+    const bodyEl = document.getElementById('reportTestsBody');
+    if (!bodyEl) return;
+    const q = activeReportSearch.trim().toLowerCase();
+    const tests = (db.testLogs || []).filter(row => row.name === studentName);
+    const filtered = tests.slice().reverse().filter(t =>
+        !q || (t.sub || '').toLowerCase().includes(q) || (t.date || '').toLowerCase().includes(q) || String(t.pct).includes(q)
+    );
+    if (filtered.length === 0) {
+        bodyEl.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#888;">No matching test records.</td></tr>`;
+        return;
+    }
+    bodyEl.innerHTML = filtered.map(t => {
+        const pct = parseFloat(t.pct || 0);
+        const cls = pct >= 80 ? 'grade-a' : pct >= 60 ? 'grade-b' : pct >= 45 ? 'grade-c' : 'grade-d';
+        return `<tr>
+            <td>${t.sub || 'General'}</td>
+            <td>${t.date || 'N/A'}</td>
+            <td>${t.ob} / ${t.tot}</td>
+            <td><span class="grade-pill ${cls}">${t.pct}%</span></td>
+        </tr>`;
+    }).join('');
+}
+
+function generateReport() {
+    const name = isStudent ? loggedOfficialName : (document.getElementById('repStudent') ? document.getElementById('repStudent').value : '');
+    if (!name) return;
+
+    const studentObj = findStudentObject(name);
+    let p = (studentObj && studentObj.hPresent) ? studentObj.hPresent : 0;
+    let t = (studentObj && studentObj.hTotalDays) ? studentObj.hTotalDays : 0;
+    for (let d in db.attendanceLogs) {
+        const entry = db.attendanceLogs[d][name];
+        if (entry) {
+            t++;
+            if (entry.status === 'P' || entry.status === 'L') p++;
+        }
+    }
+    const attPercent = t > 0 ? ((p / t) * 100).toFixed(1) : 0;
+
+    let totalOb = 0, totalMax = 0;
+    const tests = (db.testLogs || []).filter(row => row.name === name);
+    tests.forEach(test => { totalOb += parseFloat(test.ob || 0); totalMax += parseFloat(test.tot || 0); });
+    const academicPercent = totalMax > 0 ? ((totalOb / totalMax) * 100).toFixed(1) : 0;
+
+    let insight = "", color = "";
+    if (academicPercent >= 90) { insight = "Exceptional! You have strong conceptual clarity. Challenge yourself with complex problem-solving and maintain this streak."; color = "#2ecc71"; }
+    else if (academicPercent >= 75) { insight = "Good performance. To reach the top tier, focus on reducing calculation errors and improve speed through timed practice."; color = "#4361ee"; }
+    else if (academicPercent >= 50) { insight = "Average. You need regular revision of core topics. Increase your focus on weak subjects and clarify doubts immediately."; color = "#f39c12"; }
+    else { insight = "Warning: Performance is below par. You must focus on fundamental concepts and increase daily study hours. Schedule a 1-on-1 with faculty."; color = "#e74c3c"; }
+
+    const safeNameJs = name.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    document.getElementById('reportContainer').innerHTML = `
+        <div class="card" style="padding:22px 18px;">
+            <div class="tab-hero-card" style="margin-bottom:18px;">
+                <div class="tab-hero-lbl">📊 Progress Report Card</div>
+                <div class="tab-hero-val" style="font-size:24px;">${name}</div>
+                <div class="tab-hero-sub">Total Points: ${totalOb} / ${totalMax}</div>
+            </div>
+
+            <div style="display:flex; gap:12px; margin-bottom:20px;">
+                <div style="flex:1; background:#f3fcf6; padding:16px; border-radius:18px; text-align:center; border-bottom:4px solid #2ecc71;">
+                    <h3 style="color:#1b8a4b; font-size:24px;">${attPercent}%</h3><small style="font-weight:700; color:#555;">Attendance</small>
+                </div>
+                <div style="flex:1; background:#f2f5ff; padding:16px; border-radius:18px; text-align:center; border-bottom:4px solid #4361ee;">
+                    <h3 style="color:#4361ee; font-size:24px;">${academicPercent}%</h3><small style="font-weight:700; color:#555;">Academic</small>
+                </div>
+            </div>
+
+            <div style="height:260px;"><canvas id="perfChart"></canvas></div>
+
+            <div style="margin-top:22px; padding:18px; border-radius:18px; background:${color}12; border:2px dashed ${color};">
+                <h4 style="color:${color}; margin-bottom:6px; font-size:14px;">🎯 FACULTY INSIGHT</h4>
+                <p style="color:#333; font-size:13.5px; line-height:1.55; font-weight:500;">${insight}</p>
+            </div>
+
+            <div style="margin-top:22px;">
+                <input type="text" class="lib-search" style="margin-bottom:12px !important;"
+                       placeholder="🔍 Search test breakdown by subject, date, or %..."
+                       value="${activeReportSearch.replace(/"/g, '&quot;')}"
+                       oninput="activeReportSearch = this.value; renderReportTestRows('${safeNameJs}');">
+                <div style="overflow-x:auto;">
+                    <table class="performance-table" style="margin:0;">
+                        <thead><tr><th>Subject</th><th>Date</th><th>Marks</th><th>Score</th></tr></thead>
+                        <tbody id="reportTestsBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>`;
+
+    document.getElementById('reportContainer').classList.remove('hidden');
+    renderReportTestRows(name);
+    if (chart) chart.destroy();
+    chart = new Chart(document.getElementById('perfChart'), {
+        type: 'bar',
+        data: {
+            labels: ['Attendance', 'Academics'],
+            datasets: [{ data: [attPercent, academicPercent], backgroundColor: ['#2ecc71', '#4361ee'], borderRadius: 12 }]
+        },
+        options: { maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, max: 100 } } }
+    });
+}
+async function downloadReceiptPDF() {
+            const { jsPDF } = window.jspdf;
+            const receipt = document.querySelector('.receipt-ui-box');
+            
+            document.getElementById('status').innerText = "⏳ BUILDING PDF...";
+
+            try {
+                // Capture the receipt as a high-quality image
+                const canvas = await html2canvas(receipt, {
+                    useCORS: true,
+                    scale: 2,
+                    backgroundColor: "#ffffff"
+                });
+
+                const imgData = canvas.toDataURL('image/png');
+                const pdf = new jsPDF('p', 'mm', 'a4');
+                const pdfWidth = pdf.internal.pageSize.getWidth();
+                const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+
+                pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
+                
+                // --- DATA URI METHOD FOR MOBILE APPS ---
+                // This converts the PDF into a format that forces the browser to open it
+                const pdfDataUri = pdf.output('datauristring');
+                
+                // Create a temporary link
+                const link = document.createElement('a');
+                link.href = pdfDataUri;
+                link.download = "Receipt_" + Date.now() + ".pdf";
+                
+                // For AppCreator24: This forces the "External Link" trigger
+                link.target = "_blank"; 
+                
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+
+                document.getElementById('status').innerText = "✅ OPENING IN BROWSER...";
+            } catch (err) {
+                console.error(err);
+                document.getElementById('status').innerText = "❌ ERROR: TRY CHROME";
+                alert("Please use the 'Open in Browser' option from the app menu to download.");
+            }
+        }
+// --- STEP 4 FUNCTIONS: PROFILE LOGIC ---
+
+function renderProfile() {
+    const container = document.getElementById('profileUI');
+    
+    // If Admin is logged in, show them the 'Approval' list
+    if (isAdmin) {
+        renderAdminProfileView();
+        return;
+    }
+
+    // If Student is logged in, show their personal form
+    const student = findStudentObject(loggedOfficialName);
+    if (!student) return;
+
+    const p = student.profile || {};
+    const approved = student.profileApproved || false;
+    const photoSrc = p.photo || 'https://via.placeholder.com/150';
+
+   container.innerHTML = `
+        <div class="profile-img-container">
+            <img src="${photoSrc}" class="profile-avatar" id="avatarPreview">
+            <br>
+            <span class="status-pill ${approved ? 'status-approved' : 'status-pending'}">
+                ${approved ? '✓ PROFILE VERIFIED' : '⚠ PENDING APPROVAL'}
+            </span>
+        </div>
+        
+        <!-- Updated Photo Input -->
+        <label style="color: var(--primary-core); border: 2px dashed var(--primary-core); padding: 15px; border-radius: 15px; text-align: center; display: block; cursor: pointer; margin-bottom: 25px; font-weight:800;">
+            ${approved ? '📷 PHOTO LOCKED (VERIFIED)' : '📸 CLICK TO UPLOAD/CHANGE PHOTO'}
+            <input type="file" id="profilePhotoInput" accept="image/*" onchange="previewAndStorePhoto(this)" style="display:none;" ${approved ? 'disabled' : ''}>
+        </label>
+        
+        <label>Full Residential Address</label>
+        <input type="text" id="pAddr" value="${p.address || ''}" ${approved ? 'disabled' : ''}>
+        
+        <label>Personal Contact Number</label>
+        <input type="number" id="pPhone" value="${p.phone || ''}" ${approved ? 'disabled' : ''}>
+
+        <label>Email ID</label>
+        <input type="email" id="pEmail" value="${p.email || ''}" ${approved ? 'disabled' : ''}>
+        
+        <div style="display:flex; gap:15px; flex-wrap:wrap;">
+            <div style="flex:1; min-width:200px;">
+                <label>Father's Name</label>
+                <input type="text" id="pFatherName" value="${p.fatherName || ''}" ${approved ? 'disabled' : ''}>
+            </div>
+            <div style="flex:1; min-width:200px;">
+                <label>Father's Occupation</label>
+                <input type="text" id="pFatherOcc" value="${p.fatherOcc || ''}" ${approved ? 'disabled' : ''}>
+            </div>
+        </div>
+
+        <label>Father's Mobile No.</label>
+        <input type="number" id="pFatherPhone" value="${p.fatherPhone || ''}" ${approved ? 'disabled' : ''}>
+
+        <div style="display:flex; gap:15px; flex-wrap:wrap;">
+            <div style="flex:1; min-width:200px;">
+                <label>Mother's Name</label>
+                <input type="text" id="pMotherName" value="${p.motherName || ''}" ${approved ? 'disabled' : ''}>
+            </div>
+            <div style="flex:1; min-width:200px;">
+                <label>Mother's Occupation</label>
+                <input type="text" id="pMotherOcc" value="${p.motherOcc || ''}" ${approved ? 'disabled' : ''}>
+            </div>
+        </div>
+
+        <label>Mother's Mobile No.</label>
+        <input type="number" id="pMotherPhone" value="${p.motherPhone || ''}" ${approved ? 'disabled' : ''}>
+        
+        <label>Date of Birth</label>
+        <input type="date" id="pDob" value="${p.dob || ''}" ${approved ? 'disabled' : ''}>
+
+        ${approved ? 
+            `<div style="text-align:center; margin-top:20px;">
+                <button class="btn" style="background:#f39c12; color:white; width:100%; border-radius:20px; padding:18px;" onclick="requestProfileUnlock()">🔓 EDIT PROFILE & RESUBMIT</button>
+            </div>` 
+            : 
+            `<button class="btn btn-post" onclick="submitProfileUpdate()" style="background:var(--accent-purple); width:100%;">Submit Details for Approval</button>`
+        }
+    `;
+}
+
+// Helper to find the student in your database
+function findStudentObject(name) {
+    for (let b of db.batches) {
+        let s = (b.students || []).find(x => x.name === name);
+        if (s) return s;
+    }
+    return null;
+}
+
+// Converts the photo to text so it can be saved
+function previewAndStorePhoto(input) {
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            document.getElementById('avatarPreview').src = e.target.result;
+            window.tempPhotoBase64 = e.target.result; // Saves it to memory
+        };
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+
+// Saves the student details to the database
+function submitProfileUpdate() {
+    const s = findStudentObject(loggedOfficialName);
+    if (!s) return;
+
+   s.profile = {
+        address: document.getElementById('pAddr').value,
+        phone: document.getElementById('pPhone').value,
+        email: document.getElementById('pEmail').value,
+        fatherName: document.getElementById('pFatherName').value,
+        fatherOcc: document.getElementById('pFatherOcc').value,
+        fatherPhone: document.getElementById('pFatherPhone').value,
+        motherName: document.getElementById('pMotherName').value,
+        motherOcc: document.getElementById('pMotherOcc').value,
+        motherPhone: document.getElementById('pMotherPhone').value,
+        dob: document.getElementById('pDob').value,
+        photo: window.tempPhotoBase64 || (s.profile ? s.profile.photo : null)
+    };
+    s.profileApproved = false; // Always requires new approval if edited
+
+    alert("Details Submitted! Wait for Admin to approve.");
+    pushToCloud(); // Sends to your Google Sheet
+    renderProfile();
+}
+
+// Admin View: List of students who need approval
+function renderAdminProfileView() {
+    let h = `
+        <div style="background:#2d3436; padding:20px; border-radius:25px; margin-bottom:30px; color:white;">
+            <h3 style="margin-bottom:15px;">👤 Profile Command Center</h3>
+            <input type="text" id="adminProfileSearch" placeholder="Search student name..." 
+                   onkeyup="filterAdminProfiles()" 
+                   style="margin-bottom:0; background:rgba(255,255,255,0.1); color:white; border:1px solid #555;">
+        </div>
+        <div id="adminProfileList">`;
+
+    db.batches.forEach((b, bi) => {
+        (b.students || []).forEach((s, si) => {
+            const hasProfile = s.profile && s.profile.photo;
+            const isApproved = s.profileApproved || false;
+            
+            h += `
+            <div class="card profile-item" data-name="${s.name.toLowerCase()}" style="margin-bottom:15px; border-radius:25px;">
+                <div class="row" style="padding:20px;">
+                    <div style="display:flex; align-items:center; gap:15px; flex:1;">
+                        <img src="${hasProfile ? s.profile.photo : 'https://via.placeholder.com/150'}" 
+                             style="width:55px; height:55px; border-radius:50%; object-fit:cover; border:2px solid ${isApproved ? '#2ecc71' : '#f39c12'};">
+                        <div>
+                            <b style="font-size:16px;">${s.name}</b><br>
+                            <span style="font-size:12px; color:${isApproved ? '#2ecc71' : '#f39c12'}; font-weight:800;">
+                                ${isApproved ? '● VERIFIED' : hasProfile ? '● PENDING APPROVAL' : '○ NO PROFILE'}
+                            </span>
+                        </div>
+                    </div>
+                    <div style="display:flex; gap:8px;">
+                        <button class="btn" style="padding:10px 15px; font-size:12px; background:var(--primary-core); color:white;" 
+                                onclick="openAdminProfileEditor('${s.name}')">Manage</button>
+                        ${hasProfile ? `<button class="btn" style="padding:10px 15px; font-size:12px; background:#ff4757; color:white;" 
+                                onclick="adminDeleteProfile('${s.name}')">🗑️</button>` : ''}
+                    </div>
+                </div>
+            </div>`;
+        });
+    });
+
+    h += `</div>`;
+    document.getElementById('profileUI').innerHTML = h;
+}
+
+// Search helper for Admin
+function filterAdminProfiles() {
+    let val = document.getElementById('adminProfileSearch').value.toLowerCase();
+    document.querySelectorAll('.profile-item').forEach(item => {
+        item.style.display = item.getAttribute('data-name').includes(val) ? 'block' : 'none';
+    });
+}
+
+function openAdminProfileEditor(studentName) {
+    const student = findStudentObject(studentName);
+    if(!student) return;
+    
+    // Switch the view to a form, but for the Admin
+    const p = student.profile || {};
+    const container = document.getElementById('profileUI');
+    
+    container.innerHTML = `
+        <div class="box" style="box-shadow:none; padding:0; border:none;">
+            <button class="btn" onclick="renderAdminProfileView()" style="margin-bottom:20px; background:#f1f3f5; color:#333;">← Back to List</button>
+            <h4 style="background:var(--primary-core) !important">Editing Profile: ${studentName}</h4>
+            
+            <div style="text-align:center; margin-bottom:20px;">
+                <img src="${p.photo || 'https://via.placeholder.com/150'}" class="profile-avatar" id="avatarPreview">
+                <label style="display:block; margin-top:10px; color:var(--primary-core); font-weight:800; cursor:pointer; border:1px solid #ddd; padding:10px; border-radius:10px;">
+                    📷 CHANGE STUDENT PHOTO
+                    <input type="file" id="profilePhotoInput" accept="image/*" onchange="previewAndStorePhoto(this)" style="display:none;">
+                </label>
+            </div>
+
+            <label>Full Address</label><input type="text" id="pAddr" value="${p.address || ''}">
+            <label>Student Phone</label><input type="number" id="pPhone" value="${p.phone || ''}">
+            <label>Email ID</label><input type="email" id="pEmail" value="${p.email || ''}">
+            
+            <div style="display:flex; gap:10px;">
+                <div style="flex:1;"><label>Father's Name</label><input type="text" id="pFatherName" value="${p.fatherName || ''}"></div>
+                <div style="flex:1;"><label>Father's Occupation</label><input type="text" id="pFatherOcc" value="${p.fatherOcc || ''}"></div>
+            </div>
+            <label>Father's Mobile</label><input type="number" id="pFatherPhone" value="${p.fatherPhone || ''}">
+
+            <div style="display:flex; gap:10px;">
+                <div style="flex:1;"><label>Mother's Name</label><input type="text" id="pMotherName" value="${p.motherName || ''}"></div>
+                <div style="flex:1;"><label>Mother's Occupation</label><input type="text" id="pMotherOcc" value="${p.motherOcc || ''}"></div>
+            </div>
+            <label>Mother's Mobile</label><input type="number" id="pMotherPhone" value="${p.motherPhone || ''}">
+            
+            <label>Date of Birth</label><input type="date" id="pDob" value="${p.dob || ''}">
+
+            <div style="display:flex; gap:10px; margin-top:20px;">
+                <button class="btn btn-post" onclick="adminSaveProfile('${studentName}', true)" style="flex:2; background:#2ecc71;">Save & Approve</button>
+                <button class="btn btn-post" onclick="adminSaveProfile('${studentName}', false)" style="flex:1; background:#f39c12;">Save as Draft</button>
+            </div>
+        </div>
+    `;
+}
+function showBigPhoto(src, name) {
+    const modal = document.getElementById('photoPreviewModal');
+    const img = document.getElementById('bigPhotoImg');
+    const nameLabel = document.getElementById('bigPhotoName');
+    
+    img.src = src;
+    nameLabel.innerText = name.toUpperCase();
+    modal.style.display = 'flex';
+}
+function adminSaveProfile(name, shouldApprove) {
+    const s = findStudentObject(name);
+    if (!s) return;
+
+  s.profile = {
+        address: document.getElementById('pAddr').value,
+        phone: document.getElementById('pPhone').value,
+        email: document.getElementById('pEmail').value,
+        fatherName: document.getElementById('pFatherName').value,
+        fatherOcc: document.getElementById('pFatherOcc').value,
+        fatherPhone: document.getElementById('pFatherPhone').value,
+        motherName: document.getElementById('pMotherName').value,
+        motherOcc: document.getElementById('pMotherOcc').value,
+        motherPhone: document.getElementById('pMotherPhone').value,
+        dob: document.getElementById('pDob').value,
+        photo: window.tempPhotoBase64 || (s.profile ? s.profile.photo : null)
+    };
+    
+    s.profileApproved = shouldApprove;
+    alert(shouldApprove ? "Profile Saved and Approved!" : "Profile Saved as Pending.");
+    pushToCloud();
+    renderAdminProfileView();
+}
+
+function adminDeleteProfile(name) {
+    if(!confirm("Are you sure? This will wipe the student's profile details and photo!")) return;
+    const s = findStudentObject(name);
+    if(s) {
+        delete s.profile;
+        s.profileApproved = false;
+        pushToCloud();
+        renderAdminProfileView();
+    }
+}
+function approveProfile(batchIdx, studentIdx) {
+    db.batches[batchIdx].students[studentIdx].profileApproved = true;
+    alert("Profile Approved!");
+    pushToCloud();
+    renderProfile();
+}
+/**
+ * UNLOCK PROFILE FUNCTION
+ * This changes the student's status from 'Approved' back to 'Pending'
+ * so that the 'disabled' attribute is removed from the input boxes.
+ */
+function requestProfileUnlock() {
+    // 1. Ask for confirmation
+    const confirmEdit = confirm("Do you want to unlock your profile for editing? You will need to wait for Admin approval again once you save.");
+    
+    if (confirmEdit) {
+        // 2. Find the logged-in student in the database
+        const student = findStudentObject(loggedOfficialName);
+        
+        if (student) {
+            // 3. Change the status to false
+            student.profileApproved = false;
+            
+            // 4. Update the Cloud (Google Sheets) immediately
+            pushToCloud();
+            
+            // 5. Refresh the profile tab UI
+            // Because student.profileApproved is now false, 
+            // the ${approved ? 'disabled' : ''} logic will now allow typing!
+            renderProfile();
+            
+            alert("Profile Unlocked! You can now edit your details and photo.");
+        }
+    }
+}
+
+// THE NOTIFICATION ENGINE
+function sendAppNotification(message, targetType, targetId) {
+    // This function creates a visual alert in the status bar for the current session
+    // And logs it for the cloud push
+    document.getElementById('status').innerHTML = `<span style="color:yellow;">🔔 ALERT SENT: ${message}</span>`;
+    setTimeout(() => {
+        document.getElementById('status').innerHTML = "📡 MASTER PRO VIRTUAL CAMPUS ONLINE";
+    }, 5000);
+}
+
+
+// Function to clear seen history (Optional, for testing)
+function clearNoticeHistory() {
+    localStorage.removeItem('seenNotices');
+    renderNotices();
+}
+function runSystemMaintenance() {
+    if(!isAdmin) return;
+    const now = new Date();
+    const currentDay = now.getDate();
+    const currentMonth = now.getMonth();
+    const currentYear = now.getFullYear();
+
+    let dataChanged = false;
+
+    // 1. MONTHLY ATTENDANCE ARCHIVING (Triggered on the 3rd of every month)
+    if (currentDay >= 3) {
+        Object.keys(db.attendanceLogs).forEach(dateStr => {
+            const logDate = new Date(dateStr);
+            // Check if log is from a previous month or year
+            if (logDate.getFullYear() < currentYear || (logDate.getFullYear() === currentYear && logDate.getMonth() < currentMonth)) {
+                
+                // Transfer data to student legacy counters before deleting
+                db.batches.forEach(b => {
+                    (b.students || []).forEach(s => {
+                        const entry = db.attendanceLogs[dateStr][s.name];
+                        if (entry) {
+                            if (!s.hTotalDays) s.hTotalDays = 0;
+                            if (!s.hPresent) s.hPresent = 0;
+                            
+                            s.hTotalDays += 1;
+                            if (entry.status === 'P' || entry.status === 'L') s.hPresent += 1;
+                        }
+                    });
+                });
+                delete db.attendanceLogs[dateStr]; // DELETE THE OLD LOG
+                dataChanged = true;
+            }
+        });
+    }
+
+    // 2. HOMEWORK CLEANUP (3 days after due date)
+    if (db.homework) {
+        const initialCount = db.homework.length;
+        db.homework = db.homework.filter(hw => {
+            const dueDate = new Date(hw.due);
+            const expiryDate = new Date(dueDate);
+            expiryDate.setDate(expiryDate.getDate() + 3); // 3 days grace
+            return now <= expiryDate; // Keep only if current date is before expiry
+        });
+        if (db.homework.length !== initialCount) dataChanged = true;
+    }
+
+    if (dataChanged) {
+        console.log("Maintenance: Old data archived and memory cleared.");
+        pushToCloud(); // Save the cleared version to Google Drive
+    }
+}
+   function runSystemMaintenance() {
+    if(!isAdmin) return;
+    const now = new Date();
+    const currentMonth = now.getMonth();
+    const currentYear = now.getFullYear();
+    let dataChanged = false;
+
+    // 1. ARCHIVE ATTENDANCE (Runs if today is the 3rd or later)
+    if (now.getDate() >= 3) {
+        Object.keys(db.attendanceLogs).forEach(dateStr => {
+            const logDate = new Date(dateStr);
+            if (logDate.getFullYear() < currentYear || (logDate.getFullYear() === currentYear && logDate.getMonth() < currentMonth)) {
+                db.batches.forEach(b => {
+                    (b.students || []).forEach(s => {
+                        const entry = db.attendanceLogs[dateStr][s.name];
+                        if (entry) {
+                            s.hTotalDays = (s.hTotalDays || 0) + 1;
+                            if (entry.status === 'P' || entry.status === 'L') s.hPresent = (s.hPresent || 0) + 1;
+                        }
+                    });
+                });
+                delete db.attendanceLogs[dateStr];
+                dataChanged = true;
+            }
+        });
+    }
+
+    // 2. CLEAN HOMEWORK (3 days after due date)
+    if (db.homework) {
+        const oldLen = db.homework.length;
+        db.homework = db.homework.filter(hw => {
+            const expiry = new Date(hw.due);
+            expiry.setDate(expiry.getDate() + 3);
+            return now <= expiry;
+        });
+        if (db.homework.length !== oldLen) dataChanged = true;
+    }
+
+    if (dataChanged) pushToCloud();
+}
+function handleLogout() {
+    // 1. Reset all security flags
+    isAdmin = false; 
+    isStudent = false; 
+    loggedOfficialName = "";
+    
+    // 2. Clear UI: Hide navigation and sections, show login
+    document.getElementById('mainNav').classList.add('hidden');
+    document.getElementById('loginArea').classList.remove('hidden');
+    document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.admin-only').forEach(el => el.classList.add('hidden'));
+    
+    // 3. Clear Input boxes for the next person
+    document.getElementById('userInput').value = ""; 
+    document.getElementById('passInput').value = "";
+    
+    // 4. Update Status Bar
+    document.getElementById('status').innerText = "📡 SESSION TERMINATED";
+    
+    // 5. Hard refresh (unfreezes everything and clears cache)
+    setTimeout(() => { location.reload(); }, 300);
+}
+ </script>
+ <!-- PHOTO PREVIEW MODAL (WhatsApp Style) -->
+<div id="photoPreviewModal" onclick="this.style.display='none'" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); z-index:10000; justify-content:center; align-items:center; flex-direction:column; animation: fadeIn 0.3s ease;">
+    <span style="position:absolute; top:20px; right:25px; color:white; font-size:40px; font-weight:bold; cursor:pointer;">×</span>
+    <img id="bigPhotoImg" src="" style="max-width:90%; max-height:80%; border-radius:10px; box-shadow:0 0 30px rgba(0,0,0,0.5); transform: scale(0.9); animation: zoomIn 0.3s forwards;">
+    <p id="bigPhotoName" style="color:white; margin-top:20px; font-weight:700; font-size:18px; letter-spacing:1px;"></p>
+</div>
+
+<style>
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes zoomIn { from { transform: scale(0.7); } to { transform: scale(1); } }
+/* --- PROFESSIONAL REPORT CARD STYLING --- */
+.report-card-container {
+    background: white; padding: 45px; border: 15px solid #f8faff;
+    box-shadow: 0 0 0 4px #4361ee; position: relative; color: #2d3436;
+}
+.report-header {
+    text-align: center; border-bottom: 3px double #4361ee;
+    padding-bottom: 25px; margin-bottom: 35px;
+}
+.report-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 15px; margin-bottom: 35px;
+}
+.report-stat-box {
+    background: #f8f9fa; padding: 20px; border-radius: 20px; text-align: center;
+    border-bottom: 4px solid #4361ee;
+}
+.report-stat-box label { font-size: 10px; font-weight: 800; color: #7f8c8d; letter-spacing: 1px; }
+.report-stat-box span { font-size: 20px; font-weight: 900; display: block; color: #2c3e50; }
+
+.performance-table { width: 100%; border-collapse: collapse; margin: 25px 0; }
+.performance-table th { background: #4361ee; color: white; padding: 14px; text-align: left; font-size: 12px; text-transform: uppercase; }
+.performance-table td { padding: 14px; border-bottom: 1px solid #edf2f7; font-size: 14px; font-weight: 600; }
+
+.grade-pill { padding: 4px 12px; border-radius: 8px; font-weight: 900; font-size: 11px; }
+.grade-a { background: #e8f8f0; color: #2ecc71; }
+.grade-b { background: #e8f0fe; color: #4361ee; }
+.grade-c { background: #fff9e6; color: #f39c12; }
+.grade-d { background: #fdf2f2; color: #e74c3c; }
+
+@media print {
+    .nav, .app-bar, .btn-post, .btn-sync { display: none !important; }
+    body { padding: 0; background: white; }
+    .report-card-container { border: 2px solid #4361ee; }
+}
+</style>   
+</body>
+</html>
